@@ -79,8 +79,14 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import LinearSVC
 from sklearn.calibration import CalibratedClassifierCV
-from sklearn.ensemble import RandomForestClassifier
-from lightgbm import LGBMClassifier
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.naive_bayes import ComplementNB
+from sklearn.utils.class_weight import compute_sample_weight
+try:
+    from lightgbm import LGBMClassifier
+    HAS_LGBM = True
+except ImportError:
+    HAS_LGBM = False
 from sklearn.metrics import (
     precision_score, recall_score, f1_score, accuracy_score,
     average_precision_score, roc_auc_score, precision_recall_curve,
@@ -95,21 +101,30 @@ plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.
 os.makedirs("figures", exist_ok=True)
 os.makedirs("models", exist_ok=True)
 
-print(f"Python {sys.version.split()[0]} | Pandas {pd.__version__} | Scikit-learn & LightGBM ready.")""")
+print(f"Python {sys.version.split()[0]} | Pandas {pd.__version__} | LightGBM={'Available' if HAS_LGBM else 'Using GradientBoosting fallback'}.")""")
 
     add_md("## 2. Dataset Acquisition & Exploratory Data Analysis (EDA)")
     add_code("""def acquire_emscad():
     local_paths = ["fake_job_postings.csv", os.path.join("data", "fake_job_postings.csv")]
     for p in local_paths:
         if os.path.exists(p):
+            print(f"[+] Loading local dataset: {p}")
             return pd.read_csv(p)
-    import kagglehub
-    path = kagglehub.dataset_download("shivamb/real-or-fake-fake-jobposting-prediction")
-    for root, _, files in os.walk(path):
-        for f in files:
-            if f.endswith(".csv"):
-                return pd.read_csv(os.path.join(root, f))
-    raise FileNotFoundError("Could not locate fake_job_postings.csv")
+    try:
+        import kagglehub
+        path = kagglehub.dataset_download("shivamb/real-or-fake-fake-jobposting-prediction")
+        for root, _, files in os.walk(path):
+            for f in files:
+                if f.endswith(".csv"):
+                    return pd.read_csv(os.path.join(root, f))
+    except Exception:
+        pass
+    os.makedirs("data", exist_ok=True)
+    url = "https://raw.githubusercontent.com/Cindyalifia/bangkit-project-1/master/fake_job_postings.csv"
+    print("[+] Downloading EMSCAD dataset from public mirror...")
+    df_dl = pd.read_csv(url)
+    df_dl.to_csv(os.path.join("data", "fake_job_postings.csv"), index=False)
+    return df_dl
 
 df = acquire_emscad()
 print(f"Dataset Shape: {df.shape[0]} postings x {df.shape[1]} columns")
@@ -242,15 +257,23 @@ models = {
     "LogReg (Balanced)": LogisticRegression(C=2.0, class_weight="balanced", max_iter=1000, random_state=SEED),
     "LinearSVC (Balanced)": CalibratedClassifierCV(LinearSVC(C=0.5, class_weight="balanced", random_state=SEED), cv=3),
     "Random Forest (Balanced)": RandomForestClassifier(n_estimators=200, max_depth=25, class_weight="balanced_subsample", random_state=SEED, n_jobs=-1),
-    "LightGBM (Balanced)": LGBMClassifier(n_estimators=300, learning_rate=0.05, class_weight="balanced", random_state=SEED, verbose=-1, n_jobs=-1)
+    "GBDT (Balanced)": (
+        LGBMClassifier(n_estimators=300, learning_rate=0.05, class_weight="balanced", random_state=SEED, verbose=-1, n_jobs=-1)
+        if HAS_LGBM else
+        GradientBoostingClassifier(n_estimators=120, learning_rate=0.1, max_depth=3, subsample=0.8, random_state=SEED)
+    )
 }
 
 test_rows = []
 val_thresholds = {}
 test_probs_dict = {}
+sample_wts_tr = compute_sample_weight("balanced", y_train)
 
 for name, clf in models.items():
-    clf.fit(X_tr_c, y_train)
+    if (not HAS_LGBM) and ("GBDT" in name):
+        clf.fit(X_tr_c, y_train, sample_weight=sample_wts_tr)
+    else:
+        clf.fit(X_tr_c, y_train)
     val_probs = clf.predict_proba(X_va_c)[:, 1]
     
     # Select threshold on Validation Set maximizing Fraud F1
@@ -293,8 +316,15 @@ for mode in ["structured", "text", "combined"]:
     Xva_m = prep.transform(X_val)
     Xte_m = prep.transform(X_test)
     
-    clf_m = LGBMClassifier(n_estimators=300, learning_rate=0.05, class_weight="balanced", random_state=SEED, verbose=-1, n_jobs=-1)
-    clf_m.fit(Xtr_m, y_train)
+    clf_m = (
+        LGBMClassifier(n_estimators=300, learning_rate=0.05, class_weight="balanced", random_state=SEED, verbose=-1, n_jobs=-1)
+        if HAS_LGBM else
+        GradientBoostingClassifier(n_estimators=120, learning_rate=0.1, max_depth=3, subsample=0.8, random_state=SEED)
+    )
+    if HAS_LGBM:
+        clf_m.fit(Xtr_m, y_train)
+    else:
+        clf_m.fit(Xtr_m, y_train, sample_weight=sample_wts_tr)
     vp = clf_m.predict_proba(Xva_m)[:, 1]
     best_t, best_f = 0.5, -1
     for t in np.linspace(0.15, 0.85, 29):
@@ -316,7 +346,7 @@ for mode in ["structured", "text", "combined"]:
 
 df_ablation = pd.DataFrame(ablation_rows)
 df_ablation.to_csv("figures/b1_ablation_study.csv", index=False)
-print("\\nMandatory Modality Ablation Study (LightGBM Balanced):")
+print(f"\\nMandatory Modality Ablation Study ({'LightGBM' if HAS_LGBM else 'GBDT'} Balanced):")
 display(df_ablation)
 
 # Plot Precision-Recall Curves & Confusion Matrix

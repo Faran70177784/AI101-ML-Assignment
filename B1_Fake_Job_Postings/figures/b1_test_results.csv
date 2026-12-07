@@ -1,0 +1,6 @@
+Model,Val Opt Threshold,Fraud Precision,Fraud Recall,Fraud F1,PR-AUC,ROC-AUC,Accuracy
+LinearSVC (Balanced),0.475,0.9375,0.8077,0.8678,0.9466,0.9929,0.9881
+LogReg (Balanced),0.825,0.9292,0.8077,0.8642,0.932,0.9928,0.9877
+LogReg (Unweighted),0.35,0.8991,0.7538,0.8201,0.8822,0.9879,0.984
+GBDT (Balanced),0.75,0.7424,0.7538,0.7481,0.8582,0.9854,0.9754
+Random Forest (Balanced),0.6,0.908,0.6077,0.7281,0.8118,0.9788,0.978
