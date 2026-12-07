@@ -1,0 +1,7 @@
+Model,Best Params,CV F1 (Mean+-Std),CV Recall (Mean+-Std),Test Accuracy,Test Precision,Test Recall,Test F1,Test ROC-AUC
+Random Forest,"{'max_depth': 5, 'min_samples_split': 2, 'n_estimators': 100}",0.9553 +- 0.0284,0.9471 +- 0.0390,0.9737,1.0,0.9286,0.963,0.995
+SVM (RBF),"{'C': 5.0, 'gamma': 'scale'}",0.9731 +- 0.0117,0.9647 +- 0.0288,0.9737,1.0,0.9286,0.963,0.9947
+Logistic Regression,{'C': 1.0},0.9640 +- 0.0207,0.9529 +- 0.0399,0.9649,0.975,0.9286,0.9512,0.996
+Gradient Boosting,"{'learning_rate': 0.1, 'max_depth': 2, 'n_estimators': 200}",0.9645 +- 0.0118,0.9588 +- 0.0144,0.9649,1.0,0.9048,0.95,0.9934
+k-NN,"{'n_neighbors': 3, 'weights': 'uniform'}",0.9633 +- 0.0250,0.9353 +- 0.0390,0.9386,0.973,0.8571,0.9114,0.9825
+MLP Classifier,{'alpha': 0.0001},0.8160 +- 0.1097,0.7294 +- 0.1469,0.8596,0.9643,0.6429,0.7714,0.9778
