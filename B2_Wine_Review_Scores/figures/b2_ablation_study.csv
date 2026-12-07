@@ -1,0 +1,7 @@
+Feature Set,Model,Features,Test MAE,Test RMSE,Test R2
+Metadata,Ridge,183,1.6694,2.1026,0.5387
+Metadata,GBDT,183,1.7916,2.2374,0.4777
+Text,Ridge,25000,1.3518,1.7169,0.6924
+Text,GBDT,25000,2.1555,2.6552,0.2645
+Combined,Ridge,25183,1.1777,1.4962,0.7664
+Combined,GBDT,25183,2.0192,2.5017,0.347
