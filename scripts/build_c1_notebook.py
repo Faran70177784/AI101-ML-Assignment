@@ -56,15 +56,15 @@ This notebook implements a sequence-to-sequence Neural Machine Translation (NMT)
 6. **Diagnostic Visualizations:** Loss curves, BLEU by source-length bucket, 2 attention heat-maps, and 10 qualitative translation examples.""")
 
     add_md("## 1. Environment Setup & GPU Verification")
-    add_code("""try:
+    add_code("""import sys, os, re, time, math, random, shutil, warnings, subprocess
+try:
     import google.colab
     IN_COLAB = True
-    !pip install -q transformers datasets sacrebleu sentencepiece accelerate arabic-reshaper python-bidi
-    !apt-get -qq install -y fonts-noto-core > /dev/null
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers", "datasets", "sacrebleu", "sentencepiece", "accelerate", "arabic-reshaper", "python-bidi"])
+    subprocess.run(["apt-get", "-qq", "install", "-y", "fonts-noto-core"], check=False)
 except ImportError:
     IN_COLAB = False
 
-import sys, os, re, time, math, random, shutil, warnings
 from collections import Counter
 warnings.filterwarnings("ignore")
 

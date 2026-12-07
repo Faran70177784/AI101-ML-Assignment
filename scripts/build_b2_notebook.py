@@ -55,14 +55,14 @@ This notebook implements a multimodal regression pipeline on the **WineEnthusias
 5. **Mandatory Ablation & Banded Error Analysis:** Compare `Metadata-Only`, `Text-Only`, and `Combined` features, report MAE across points bands (`80–84`, `85–89`, `90–94`, `95–100`), extract positive/negative Ridge coefficients, and empirically quantify de-duplication leakage.""")
 
     add_md("## 1. Environment Setup & Dependencies")
-    add_code("""try:
+    add_code("""import sys, os, re, random, warnings, shutil, subprocess
+try:
     import google.colab
     IN_COLAB = True
-    !pip install -q kagglehub lightgbm
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "kagglehub", "lightgbm"])
 except ImportError:
     IN_COLAB = False
 
-import sys, os, re, random, warnings, shutil
 warnings.filterwarnings("ignore")
 
 import numpy as np

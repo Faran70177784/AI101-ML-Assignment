@@ -56,14 +56,14 @@ This notebook implements extractive baselines, a custom attention seq2seq model,
 6. **ROUGE Evaluation & Hallucination Audit:** Report ROUGE-1/2/L (F1) + average summary length, training loss curves, 5 side-by-side summaries, and a 20-sample manual hallucination audit list.""")
 
     add_md("## 1. Environment Setup & GPU Verification")
-    add_code("""try:
+    add_code("""import sys, os, re, time, random, shutil, warnings, subprocess
+try:
     import google.colab
     IN_COLAB = True
-    !pip install -q transformers datasets evaluate rouge-score accelerate
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers", "datasets", "evaluate", "rouge-score", "accelerate"])
 except ImportError:
     IN_COLAB = False
 
-import sys, os, re, time, random, shutil, warnings
 warnings.filterwarnings("ignore")
 
 import numpy as np

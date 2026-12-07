@@ -73,10 +73,11 @@ This notebook implements an end-to-end machine learning pipeline for **Task A2 (
 We install and import required packages, verify versions, and fix global random seeds for full reproducibility.""")
 
     add_code("""# Install dependencies if running on Google Colab
+import sys, subprocess
 try:
     import google.colab
     IN_COLAB = True
-    !pip install -q ucimlrepo xlrd openpyxl
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "ucimlrepo", "xlrd", "openpyxl"])
 except ImportError:
     IN_COLAB = False
 

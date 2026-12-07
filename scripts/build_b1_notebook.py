@@ -55,14 +55,14 @@ This notebook builds a multimodal fraud-detection pipeline on the **EMSCAD Real 
 5. **Interpretability & Error Analysis:** Extract top fraud-indicative n-grams and structured weights, and analyze concrete False Positive postings.""")
 
     add_md("## 1. Environment Setup & Dependencies")
-    add_code("""try:
+    add_code("""import sys, os, re, random, warnings, shutil, subprocess
+try:
     import google.colab
     IN_COLAB = True
-    !pip install -q kagglehub lightgbm
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "kagglehub", "lightgbm"])
 except ImportError:
     IN_COLAB = False
 
-import sys, os, re, random, warnings, shutil
 warnings.filterwarnings("ignore")
 
 import numpy as np

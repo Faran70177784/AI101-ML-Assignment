@@ -16,7 +16,7 @@ for rel in nbs:
     errs = 0
     for idx, c in enumerate(nb["cells"]):
         if c["cell_type"] == "code":
-            src = "".join(l for l in c["source"] if not l.lstrip().startswith("!"))
+            src = "".join(c["source"])
             try:
                 ast.parse(src)
             except SyntaxError as e:

@@ -74,10 +74,11 @@ This notebook implements an end-to-end deep learning sequence-to-sequence pipeli
 We verify CUDA GPU availability on Google Colab and install necessary evaluation packages (`sacrebleu`, `nltk`, `kagglehub`).""")
 
     add_code("""# Install dependencies if running on Google Colab
+import sys, subprocess
 try:
     import google.colab
     IN_COLAB = True
-    !pip install -q sacrebleu nltk kagglehub torchvision torch
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "sacrebleu", "nltk", "kagglehub", "torchvision", "torch"])
 except ImportError:
     IN_COLAB = False
 

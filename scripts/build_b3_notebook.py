@@ -74,10 +74,11 @@ This notebook implements an end-to-end multi-modal machine learning pipeline for
 We import scientific, NLP, and scikit-learn libraries, fix random seeds, and configure visual styles.""")
 
     add_code("""# Install dependencies if running on Google Colab
+import sys, subprocess
 try:
     import google.colab
     IN_COLAB = True
-    !pip install -q openpyxl
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "openpyxl"])
 except ImportError:
     IN_COLAB = False
 
