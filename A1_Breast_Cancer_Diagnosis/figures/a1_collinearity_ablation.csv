@@ -1,0 +1,7 @@
+Model,Feature Set,Accuracy,Recall,F1,ROC-AUC
+Logistic Regression,Full (30 feats),0.9649,0.9286,0.9512,0.996
+Logistic Regression,Pruned (20 feats),0.9737,0.9286,0.963,0.9944
+SVM (RBF),Full (30 feats),0.9737,0.9286,0.963,0.9947
+SVM (RBF),Pruned (20 feats),0.9825,0.9524,0.9756,0.9907
+Random Forest,Full (30 feats),0.9737,0.9286,0.963,0.995
+Random Forest,Pruned (20 feats),0.9386,0.881,0.9136,0.9917
