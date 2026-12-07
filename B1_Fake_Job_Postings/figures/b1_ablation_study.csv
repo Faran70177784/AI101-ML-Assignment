@@ -1,0 +1,4 @@
+Feature Set,Feature Count,Fraud Precision,Fraud Recall,Fraud F1,PR-AUC,ROC-AUC
+Structured,114,0.5822,0.6538,0.6159,0.6543,0.9587
+Text,20000,0.8017,0.7154,0.7561,0.8505,0.9837
+Combined,20114,0.7424,0.7538,0.7481,0.8582,0.9854
