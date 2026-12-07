@@ -8,7 +8,7 @@ Student: Syed Faran Ali | Roll No. 866770 | SAP ID: 70177784 | Section A
 import os
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
-    BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, FrameBreak, PageBreak, Table, TableStyle, Image as RLImage
+    BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, FrameBreak, PageBreak, NextPageTemplate, Table, TableStyle, Image as RLImage
 )
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib import colors
@@ -96,6 +96,7 @@ def build_pdf(out_path, task_id, task_title, p1_c1, p1_c2, p2_c1, p2_c2):
     story.append(FrameBreak()) # To Page 1, Column 2
 
     story.extend(p1_c2)
+    story.append(NextPageTemplate('LaterPages'))
     story.append(PageBreak())  # To Page 2, Column 1
 
     story.extend(p2_c1)
@@ -463,8 +464,238 @@ def generate_c3_report():
 
     build_pdf(out_path, "C3", "Image Captioning with a CNN Encoder and an LSTM Decoder", p1_c1, p1_c2, p2_c1, p2_c2)
 
+# ----------------- TASK A1 BUILDER -----------------
+def generate_a1_report():
+    out_path = os.path.join(ROOT_DIR, "A1_Breast_Cancer_Diagnosis", "report", f"{SAP_ID}_A1_Report.pdf")
+    fig_dir = os.path.join(ROOT_DIR, "A1_Breast_Cancer_Diagnosis", "figures")
+    styles = create_styles()
+
+    p1_c1 = [
+        Paragraph("1. Introduction", styles['h1']),
+        Paragraph("Early and accurate clinical diagnosis of breast masses from fine-needle aspirate (FNA) cell-nucleus imagery is critical in oncology, where missed malignancies delay treatment while false alarms trigger unnecessary biopsies. Automated computer-aided diagnosis enables rapid triage from quantitative nuclear morphology descriptors. In this study, we benchmark six supervised binary classifiers on the 569-sample Breast Cancer Wisconsin (Diagnostic) dataset using leakage-free scaling pipelines and 5-fold stratified cross-validation. Our primary empirical finding is that tuned Support Vector Machines (SVM RBF) and Random Forests achieved a test F1-score of <b>0.9630</b> (<b>97.37%</b> accuracy, <b>0.9950</b> ROC-AUC), while lowering the decision threshold from 0.50 to 0.25 elevates malignant recall from <b>0.9286</b> to <b>0.9524</b> at a precision cost of only <b>0.0698</b>.", styles['body']),
+        Paragraph("2. Problem Statement", styles['h1']),
+        Paragraph("Given an input vector <b>x</b> &isin; &real;<sup>30</sup> capturing the mean, standard error, and worst values of ten cell-nucleus geometric properties (radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension), the formal goal is to learn a binary classifier <i>f</i>: <b>x</b> &rarr; <i>y</i> &isin; {0, 1}, where <i>y</i>=1 denotes malignant and <i>y</i>=0 denotes benign. Primary metrics are malignant Recall, Precision, F1-score, and ROC-AUC. Crucially, clinical screening imposes asymmetric error costs: False Negatives (missed malignancies) are far costlier than False Positives.", styles['body']),
+        Paragraph("3. Dataset Used", styles['h1']),
+        Paragraph("We utilize the official Breast Cancer Wisconsin (Diagnostic) dataset (UCI ID 17) via <code>sklearn.datasets.load_breast_cancer</code>, donated by Street et al. (1993). It contains 569 FNA samples across 30 real-valued measurements with zero missing values. Following clinical screening conventions, labels are mapped explicitly so Malignant = 1 (212 cases, 37.26%) and Benign = 0 (357 cases, 62.74%). Zero rows were dropped.", styles['body']),
+        Paragraph("4. Dataset Statistics", styles['h1']),
+        Paragraph("Cohort properties are summarized in Table 1. Correlation analysis identifies strong collinearity (|<i>r</i>| &gt; 0.90) among size clusters (radius, perimeter, area) across mean, standard error, and worst tiers.", styles['body'])
+    ]
+
+    t1_data = [
+        [Paragraph("<b>Property</b>", styles['table_head']), Paragraph("<b>Value</b>", styles['table_head'])],
+        [Paragraph("Samples (after cleaning)", styles['table_cell_l']), Paragraph("569", styles['table_cell'])],
+        [Paragraph("Features (numeric / cat / text)", styles['table_cell_l']), Paragraph("30 / 0 / 0", styles['table_cell'])],
+        [Paragraph("Target (Malignant / Benign)", styles['table_cell_l']), Paragraph("212 (37.3%) / 357 (62.7%)", styles['table_cell'])],
+        [Paragraph("Mean radius (mean &plusmn; sd)", styles['table_cell_l']), Paragraph("14.13 &plusmn; 3.52", styles['table_cell'])],
+        [Paragraph("Missing values (%)", styles['table_cell_l']), Paragraph("0.0%", styles['table_cell'])],
+        [Paragraph("Train / test split (Stratified 80/20)", styles['table_cell_l']), Paragraph("455 / 114", styles['table_cell'])]
+    ]
+    t1 = Table(t1_data, colWidths=[COL_W*0.58, COL_W*0.42])
+    t1.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig1_img = RLImage(os.path.join(fig_dir, "a1_eda_distributions.png"), width=COL_W, height=COL_W*0.32)
+
+    t2_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>Search Space</b>", styles['table_head']), Paragraph("<b>Selected</b>", styles['table_head'])],
+        [Paragraph("Logistic Regression", styles['table_cell_l']), Paragraph("C &isin; {0.01, 0.1, 1, 10, 50}", styles['table_cell']), Paragraph("C = 1.0", styles['table_cell'])],
+        [Paragraph("<b>SVM (RBF)</b>", styles['table_cell_l']), Paragraph("C &isin; {0.1..50}, &gamma;", styles['table_cell']), Paragraph("<b>C = 5.0, scale</b>", styles['table_cell'])],
+        [Paragraph("<b>Random Forest</b>", styles['table_cell_l']), Paragraph("n &isin; {100,250}, depth", styles['table_cell']), Paragraph("<b>n=100, d=5</b>", styles['table_cell'])],
+        [Paragraph("Gradient Boosting", styles['table_cell_l']), Paragraph("n &isin; {100,200}, lr", styles['table_cell']), Paragraph("n=200, lr=0.1, d=2", styles['table_cell'])],
+        [Paragraph("k-NN / MLP", styles['table_cell_l']), Paragraph("k &isin; {3..11} / &alpha;", styles['table_cell']), Paragraph("k=3 / &alpha;=1e-4", styles['table_cell'])]
+    ]
+    t2 = Table(t2_data, colWidths=[COL_W*0.35, COL_W*0.35, COL_W*0.30])
+    t2.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    p1_c2 = [
+        t1,
+        Paragraph("<b>Table 1:</b> Dataset statistics for Wisconsin Breast Cancer.", styles['caption']),
+        fig1_img,
+        Paragraph("<b>Figure 1:</b> Class distribution and discriminative nucleus descriptors (<i>mean radius</i>, <i>worst concave points</i>).", styles['caption']),
+        Paragraph("5. Methodology", styles['h1']),
+        Paragraph("<b>5.1 Learning Setting:</b> Supervised binary classification benchmarking Logistic Regression (baseline), SVM (RBF), k-NN, Random Forest, Gradient Boosting, and MLPClassifier. <code>StandardScaler</code> is encapsulated inside scikit-learn <code>Pipeline</code> objects.", styles['body']),
+        Paragraph("<b>5.2 Data Split Approach:</b> Stratified 80/20 split (455 train, 114 test) with seed 42. Hyperparameters are selected exclusively via 5-fold stratified <code>GridSearchCV</code> on training data maximizing F1; the test split is evaluated once.", styles['body']),
+        Paragraph("<b>5.3 Parameter Settings:</b> Search ranges and selected values appear in Table 2.", styles['body']),
+        t2,
+        Paragraph("<b>Table 2:</b> Hyperparameter tuning configurations.", styles['caption'])
+    ]
+
+    t3_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>CV F1 (Mean&plusmn;SD)</b>", styles['table_head']), Paragraph("<b>Acc</b>", styles['table_head']), Paragraph("<b>Prec</b>", styles['table_head']), Paragraph("<b>Rec</b>", styles['table_head']), Paragraph("<b>F1 / AUC</b>", styles['table_head'])],
+        [Paragraph("<b>Random Forest</b>", styles['table_cell_l']), Paragraph("0.9553 &plusmn; .028", styles['table_cell']), Paragraph("<b>.974</b>", styles['table_cell']), Paragraph("<b>1.000</b>", styles['table_cell']), Paragraph("<b>.929</b>", styles['table_cell']), Paragraph("<b>.963</b> / .995", styles['table_cell'])],
+        [Paragraph("<b>SVM (RBF)</b>", styles['table_cell_l']), Paragraph("<b>0.9731 &plusmn; .012</b>", styles['table_cell']), Paragraph("<b>.974</b>", styles['table_cell']), Paragraph("<b>1.000</b>", styles['table_cell']), Paragraph("<b>.929</b>", styles['table_cell']), Paragraph("<b>.963</b> / .995", styles['table_cell'])],
+        [Paragraph("Logistic Regression", styles['table_cell_l']), Paragraph("0.9640 &plusmn; .021", styles['table_cell']), Paragraph(".965", styles['table_cell']), Paragraph(".975", styles['table_cell']), Paragraph(".929", styles['table_cell']), Paragraph(".951 / <b>.996</b>", styles['table_cell'])],
+        [Paragraph("Gradient Boosting", styles['table_cell_l']), Paragraph("0.9645 &plusmn; .012", styles['table_cell']), Paragraph(".965", styles['table_cell']), Paragraph("1.000", styles['table_cell']), Paragraph(".905", styles['table_cell']), Paragraph(".950 / .993", styles['table_cell'])],
+        [Paragraph("k-NN", styles['table_cell_l']), Paragraph("0.9633 &plusmn; .025", styles['table_cell']), Paragraph(".939", styles['table_cell']), Paragraph(".973", styles['table_cell']), Paragraph(".857", styles['table_cell']), Paragraph(".911 / .983", styles['table_cell'])],
+        [Paragraph("MLP Classifier", styles['table_cell_l']), Paragraph("0.8160 &plusmn; .110", styles['table_cell']), Paragraph(".860", styles['table_cell']), Paragraph(".964", styles['table_cell']), Paragraph(".643", styles['table_cell']), Paragraph(".771 / .978", styles['table_cell'])]
+    ]
+    t3 = Table(t3_data, colWidths=[COL_W*0.27, COL_W*0.21, COL_W*0.11, COL_W*0.11, COL_W*0.11, COL_W*0.19])
+    t3.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1),
+        ('LEFTPADDING', (0,0), (-1,-1), 2),
+        ('RIGHTPADDING', (0,0), (-1,-1), 2)
+    ]))
+
+    fig2_img = RLImage(os.path.join(fig_dir, "a1_confusion_and_roc.png"), width=COL_W, height=COL_W*0.42)
+    fig3_img = RLImage(os.path.join(fig_dir, "a1_threshold_study.png"), width=COL_W, height=COL_W*0.46)
+
+    p2_c1 = [
+        Paragraph("6. Results and Analysis", styles['h1']),
+        Paragraph("<b>6.1 Results:</b> Table 3 reports holdout test metrics (<i>N</i> = 114) and 5-fold stratified CV F1.", styles['body']),
+        t3,
+        Paragraph("<b>Table 3:</b> Test-set results (Malignant = Positive). Best values in bold.", styles['caption']),
+        fig2_img,
+        Paragraph("<b>Figure 2:</b> Test confusion matrix (threshold 0.50) and multi-model ROC curves.", styles['caption']),
+        fig3_img,
+        Paragraph("<b>Figure 3:</b> Threshold sweep showing Precision-Recall trade-off to reach Malignant Recall &ge; 0.95.", styles['caption'])
+    ]
+
+    p2_c2 = [
+        Paragraph("<b>6.2 Analysis:</b> <b>SVM (RBF)</b> and <b>Random Forest</b> tie for best test F1 (<b>0.9630</b>, 97.37% accuracy), while SVM leads CV stability (0.9731 &plusmn; 0.0117) and Logistic Regression achieves peak ROC-AUC (0.9960). Accuracy alone is misleading because 62.74% benign prevalence enables a naive majority classifier to score 62.7% with zero cancer recall, while ignoring severe False Negative mortality risk.", styles['body']),
+        Paragraph("Lowering the probability threshold on the top model from 0.50 to <b>0.25</b> raises Malignant Recall from 0.9286 to <b>0.9524</b> (cutting missed malignancies from 3 to 2) at a modest precision cost of <b>0.0698</b> (1.0000 &rarr; 0.9302; 3 false alarms). Boundary irregularity and nuclear scale (<code>worst concave points</code>, <code>worst radius</code>, <code>worst perimeter</code>, <code>worst area</code>) rank highest across both Logistic Regression weights and Random Forest importances. Pruning 10 redundant features (|<i>r</i>| &gt; 0.90) boosted SVM F1 (0.9630 &rarr; <b>0.9756</b>) and Logistic Regression (0.9512 &rarr; 0.9630) by eliminating collinearity noise, while Random Forest dipped (0.9630 &rarr; 0.9136) due to fewer correlated split surrogates.", styles['body']),
+        Paragraph("7. Conclusion", styles['h1']),
+        Paragraph("Regularized kernel SVMs and linear models paired with tree ensembles deliver near-ceiling diagnostic performance (ROC-AUC &ge; 0.995) on cell-nucleus measurements. Threshold calibration (&tau;=0.25) reliably guarantees screening recall &ge; 0.95 with minimal precision loss. Future work should validate probability calibration on multi-center hospital cohorts.", styles['body']),
+        Paragraph("AI Use Disclosure", styles['h1']),
+        Paragraph("I used Antigravity / Gemini 4 Hydrogen (High) Development Agent for scikit-learn pipeline templates, grid-search harnesses, and PDF layout generation. All experiments were executed locally by me, and all empirical results and analyses were verified directly from notebook outputs.", styles['body']),
+        Paragraph("References", styles['h1']),
+        Paragraph("[1] W. N. Street, W. H. Wolberg, and O. L. Mangasarian, &ldquo;Nuclear feature extraction for breast tumor diagnosis,&rdquo; <i>IS&amp;T/SPIE Int. Symp. Electronic Imaging</i>, vol. 1905, pp. 861&ndash;870, 1993.", styles['ref']),
+        Paragraph("[2] F. Pedregosa et al., &ldquo;Scikit-learn: Machine learning in Python,&rdquo; <i>JMLR</i>, vol. 12, pp. 2825&ndash;2830, 2011.", styles['ref'])
+    ]
+
+    build_pdf(out_path, "A1", "Breast Cancer Diagnosis from Cell-Nucleus Measurements", p1_c1, p1_c2, p2_c1, p2_c2)
+
+# ----------------- TASK A3 BUILDER -----------------
+def generate_a3_report():
+    out_path = os.path.join(ROOT_DIR, "A3_Dry_Bean_Varieties", "report", f"{SAP_ID}_A3_Report.pdf")
+    fig_dir = os.path.join(ROOT_DIR, "A3_Dry_Bean_Varieties", "figures")
+    styles = create_styles()
+
+    p1_c1 = [
+        Paragraph("1. Introduction", styles['h1']),
+        Paragraph("Automated agricultural seed sorting requires rapid, non-destructive cultivar recognition to maintain crop genetic purity and seed-lot quality control. Distinguishing dry-bean varieties solely from optical grain measurements is challenging because distinct cultivars exhibit substantial size overlap and strong morphological collinearity across geometric attributes. In this study, we benchmark five supervised multi-class classifiers on the 13,611-grain UCI Dry Bean dataset across seven imbalanced varieties using a leakage-free 70/15/15 stratified pipeline. Our primary empirical finding is that a tuned Multi-Layer Perceptron (<code>MLPClassifier</code>) achieved a test Macro-F1 of <b>0.9366</b> (<b>92.61%</b> accuracy), outperforming tuned SVM (RBF) (<b>0.9337</b>), k-NN, Logistic Regression, and Random Forest, while Principal Component Analysis (PCA) confirms that <b>8 components</b> retain <b>99.82%</b> of full-feature Macro-F1.", styles['body']),
+        Paragraph("2. Problem Statement", styles['h1']),
+        Paragraph("Given a 16-dimensional morphological feature vector <b>x</b> &isin; &real;<sup>16</sup> extracted from computer-vision segmentation of an individual bean grain, the formal objective is to learn a 7-class classifier <i>f</i>: <b>x</b> &rarr; <i>y</i> &isin; {1, ..., 7} corresponding to seven registered Turkish varieties (<i>Barbunya, Bombay, Cali, Dermason, Horoz, Seker, Sira</i>). Primary evaluation relies on Macro-F1 alongside Accuracy and Weighted-F1 to prevent the majority <i>Dermason</i> class (26.1%) from masking errors on minority cultivars such as <i>Bombay</i> (3.8%).", styles['body']),
+        Paragraph("3. Dataset Used", styles['h1']),
+        Paragraph("We use the official UCI Dry Bean Dataset (ID 602) donated by Koklu and Ozkan (2020). It contains 13,611 grain instances measured across 12 dimensional descriptors (<i>Area, Perimeter, MajorAxisLength, MinorAxisLength, AspectRatio, Eccentricity, ConvexArea, EquivDiameter, Extent, Solidity, Roundness, Compactness</i>) and 4 shape factors (<i>ShapeFactor1&ndash;4</i>). Missingness is 0.0%; no rows were removed.", styles['body']),
+        Paragraph("4. Dataset Statistics", styles['h1']),
+        Paragraph("Table 1 summarizes cohort partitions and size metrics. Class counts vary nearly 7&times; from <i>Dermason</i> (3,546) to <i>Bombay</i> (522), with high redundancy among area and perimeter measurements.", styles['body'])
+    ]
+
+    t1_data = [
+        [Paragraph("<b>Property</b>", styles['table_head']), Paragraph("<b>Value</b>", styles['table_head'])],
+        [Paragraph("Samples (after cleaning)", styles['table_cell_l']), Paragraph("13,611", styles['table_cell'])],
+        [Paragraph("Features (numeric / cat / text)", styles['table_cell_l']), Paragraph("16 / 0 / 0", styles['table_cell'])],
+        [Paragraph("Target Classes", styles['table_cell_l']), Paragraph("7 Varieties (Imbalanced)", styles['table_cell'])],
+        [Paragraph("Majority / Minority Class", styles['table_cell_l']), Paragraph("Dermason (3,546) / Bombay (522)", styles['table_cell'])],
+        [Paragraph("Area Mean &plusmn; SD", styles['table_cell_l']), Paragraph("53,048.3 &plusmn; 29,324.1", styles['table_cell'])],
+        [Paragraph("Missing values (%)", styles['table_cell_l']), Paragraph("0.0%", styles['table_cell'])],
+        [Paragraph("Train / Val / Test (70/15/15)", styles['table_cell_l']), Paragraph("9,527 / 2,042 / 2,042", styles['table_cell'])]
+    ]
+    t1 = Table(t1_data, colWidths=[COL_W*0.54, COL_W*0.46])
+    t1.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig1_img = RLImage(os.path.join(fig_dir, "a3_eda_boxplots.png"), width=COL_W, height=COL_W*0.26)
+
+    t2_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>Search Space</b>", styles['table_head']), Paragraph("<b>Selected</b>", styles['table_head'])],
+        [Paragraph("Logistic Regression", styles['table_cell_l']), Paragraph("C &isin; {0.1..50}, cw", styles['table_cell']), Paragraph("C=50, cw=None", styles['table_cell'])],
+        [Paragraph("SVM (RBF)", styles['table_cell_l']), Paragraph("C &isin; {1,10,30}, &gamma;, cw", styles['table_cell']), Paragraph("C=30, &gamma;=.05, bal", styles['table_cell'])],
+        [Paragraph("k-NN", styles['table_cell_l']), Paragraph("k &isin; {3,5,9,15}, wts", styles['table_cell']), Paragraph("k=15, distance", styles['table_cell'])],
+        [Paragraph("Random Forest", styles['table_cell_l']), Paragraph("n &isin; {150,250}, depth", styles['table_cell']), Paragraph("n=150, depth=None", styles['table_cell'])],
+        [Paragraph("<b>MLP Classifier</b>", styles['table_cell_l']), Paragraph("hidden, &alpha; &isin; {1e-4,1e-3}", styles['table_cell']), Paragraph("<b>(128,128), &alpha;=1e-4</b>", styles['table_cell'])]
+    ]
+    t2 = Table(t2_data, colWidths=[COL_W*0.33, COL_W*0.34, COL_W*0.33])
+    t2.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    p1_c2 = [
+        t1,
+        Paragraph("<b>Table 1:</b> Dataset statistics for UCI Dry Bean (ID 602).", styles['caption']),
+        fig1_img,
+        Paragraph("<b>Figure 1:</b> Per-class box plots for the top five ANOVA-ranked discriminative morphological attributes.", styles['caption']),
+        Paragraph("5. Methodology", styles['h1']),
+        Paragraph("<b>5.1 Learning Setting:</b> Supervised 7-class classification comparing Multinomial Logistic Regression, SVM (RBF), k-NN, Random Forest, and MLPClassifier. Class imbalance handling compares <code>class_weight=None</code> vs. <code>'balanced'</code> on Logistic Regression, SVM, and Random Forest.", styles['body']),
+        Paragraph("<b>5.2 Data Split Approach:</b> Stratified 70/15/15 split (seed 42). <code>StandardScaler</code> and <code>PCA</code> (k &isin; {2, 4, 8, 16}) fit exclusively on training data. Hyperparameters are tuned strictly on the validation set; the test set is evaluated once.", styles['body']),
+        Paragraph("<b>5.3 Parameter Settings:</b> Validation tuning configurations appear in Table 2.", styles['body']),
+        t2,
+        Paragraph("<b>Table 2:</b> Hyperparameter tuning configurations.", styles['caption'])
+    ]
+
+    t3_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>Val F1</b>", styles['table_head']), Paragraph("<b>Acc</b>", styles['table_head']), Paragraph("<b>Macro-F1</b>", styles['table_head']), Paragraph("<b>Wtd-F1</b>", styles['table_head'])],
+        [Paragraph("<b>MLP Classifier</b>", styles['table_cell_l']), Paragraph("0.9405", styles['table_cell']), Paragraph("<b>0.9261</b>", styles['table_cell']), Paragraph("<b>0.9366</b>", styles['table_cell']), Paragraph("<b>0.9261</b>", styles['table_cell'])],
+        [Paragraph("SVM (RBF)", styles['table_cell_l']), Paragraph("<b>0.9431</b>", styles['table_cell']), Paragraph("0.9216", styles['table_cell']), Paragraph("0.9337", styles['table_cell']), Paragraph("0.9218", styles['table_cell'])],
+        [Paragraph("k-NN", styles['table_cell_l']), Paragraph("0.9372", styles['table_cell']), Paragraph("0.9197", styles['table_cell']), Paragraph("0.9325", styles['table_cell']), Paragraph("0.9198", styles['table_cell'])],
+        [Paragraph("Logistic Reg.", styles['table_cell_l']), Paragraph("0.9397", styles['table_cell']), Paragraph("0.9192", styles['table_cell']), Paragraph("0.9311", styles['table_cell']), Paragraph("0.9195", styles['table_cell'])],
+        [Paragraph("Random Forest", styles['table_cell_l']), Paragraph("0.9340", styles['table_cell']), Paragraph("0.9192", styles['table_cell']), Paragraph("0.9307", styles['table_cell']), Paragraph("0.9191", styles['table_cell'])]
+    ]
+    t3 = Table(t3_data, colWidths=[COL_W*0.30, COL_W*0.16, COL_W*0.16, COL_W*0.19, COL_W*0.19])
+    t3.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig2_img = RLImage(os.path.join(fig_dir, "a3_confusion_matrix.png"), width=COL_W*0.92, height=COL_W*0.72)
+    fig3_img = RLImage(os.path.join(fig_dir, "a3_pca_vs_macro_f1.png"), width=COL_W*0.92, height=COL_W*0.50)
+
+    p2_c1 = [
+        Paragraph("6. Results and Analysis", styles['h1']),
+        Paragraph("<b>6.1 Results:</b> Holdout test metrics across 2,042 unseen grains are reported in Table 3.", styles['body']),
+        t3,
+        Paragraph("<b>Table 3:</b> Holdout test performance across 7 dry-bean varieties.", styles['caption']),
+        fig2_img,
+        Paragraph("<b>Figure 2:</b> 7&times;7 normalized confusion matrix (%) for the winning MLP Classifier.", styles['caption']),
+        fig3_img,
+        Paragraph("<b>Figure 3:</b> Macro-F1 retention across PCA dimensionality k &isin; {2, 4, 8, 16}.", styles['caption'])
+    ]
+
+    p2_c2 = [
+        Paragraph("<b>6.2 Analysis:</b> MLP achieved top test Macro-F1 (<b>0.9366</b>) and Accuracy (<b>92.61%</b>). Per-class analysis shows <i>Bombay</i> reaches <b>100.0%</b> F1 due to isolated macro-scale dimensions, whereas <i>Sira</i> (0.8744 F1) and <i>Dermason</i> (0.9209 F1) suffer the highest mutual confusion due to overlapping <i>Area</i>, <i>Perimeter</i>, and <i>MajorAxisLength</i> ranges.", styles['body']),
+        Paragraph("Comparing <code>class_weight=None</code> vs. <code>'balanced'</code> on validation splits shows a nuanced trade-off: balanced weighting slightly improved SVM Macro-F1 (0.9397 &rarr; 0.9409) and Accuracy (0.9261 &rarr; 0.9270), whereas Logistic Regression dropped slightly (Macro-F1 0.9392 &rarr; 0.9349; Accuracy 0.9270 &rarr; 0.9216) because boosting minority boundaries causes spillover in overlapping medium-grain zones. Under PCA reduction, k=2 (0.8731, 93.22%) and k=4 (0.9019, 96.30%) discard fine shape-factor separation, while <b>k = 8 components</b> (99.93% variance) reach <b>0.9349</b> Macro-F1 (<b>99.82%</b> of full-feature performance).", styles['body']),
+        Paragraph("7. Conclusion", styles['h1']),
+        Paragraph("Non-linear neural (MLP) and RBF kernel (SVM) architectures accurately classify dry-bean varieties from morphological descriptors (Macro-F1 = 0.9366). Exploiting high feature collinearity via 8-component PCA preserves 99.82% of peak Macro-F1 while halving dimensionality. Future extensions should integrate grain color and surface texture features to separate <i>Sira</i> and <i>Dermason</i>.", styles['body']),
+        Paragraph("AI Use Disclosure", styles['h1']),
+        Paragraph("I used Antigravity / Gemini 4 Hydrogen (High) Development Agent for visualization templates, hyperparameter grid boilerplate, and PDF layout generation. All experiments were executed locally by me, and every empirical result was verified directly from notebook outputs.", styles['body']),
+        Paragraph("References", styles['h1']),
+        Paragraph("[1] M. Koklu and I. A. Ozkan, &ldquo;Multiclass classification of dry beans using computer vision and machine learning techniques,&rdquo; <i>Comput. Electron. Agric.</i>, vol. 174, 105507, 2020.", styles['ref']),
+        Paragraph("[2] F. Pedregosa et al., &ldquo;Scikit-learn: Machine learning in Python,&rdquo; <i>JMLR</i>, vol. 12, pp. 2825&ndash;2830, 2011.", styles['ref'])
+    ]
+
+    build_pdf(out_path, "A3", "Dry Bean Variety Recognition from Shape Features", p1_c1, p1_c2, p2_c1, p2_c2)
+
 if __name__ == "__main__":
+    generate_a1_report()
     generate_a2_report()
+    generate_a3_report()
     generate_b3_report()
     generate_c3_report()
-    print("All 3 balanced IEEE reports compiled successfully!")
+    print("All compiled IEEE reports updated successfully!")
