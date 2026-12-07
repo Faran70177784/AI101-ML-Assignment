@@ -119,3 +119,16 @@
 | **GIT-04** | Final submission tag: `git tag -a submission -m "Final submission - AI101 ML Assignment"` | Sec. 9, Step 7 | Git tags | `VERIFIED / COMPLETED` | Annotated tag `submission` created on HEAD |
 | **GIT-05** | Repository made public at deadline & link verified in incognito window | Sec. 9, Step 8 | GitHub Settings | `READY` | Ready for push and public toggle at deadline |
 | **GIT-06** | Link shared with Class Representative (CR) for compiled Excel sheet | Sec. 9, Step 9 | CR Sheet | `READY` | Link ready: `https://github.com/Faran70177784/AI101-ML-Assignment` |
+
+---
+
+## 7. Bonus Tasks Tracking (6 Additional Tasks for +5 Bonus)
+
+| Task ID | Description | Notebook | Data Guide | Report PDF | Verification Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **A1** | Breast Cancer Diagnosis (UCI ID 17) | `A1_notebook.ipynb` (Executed) | `A1_Breast_Cancer_Diagnosis/data/README.md` | `70177784_A1_Report.pdf` (2 pages) | `VERIFIED / COMPLETED` |
+| **A3** | Dry Bean Variety Recognition (UCI ID 602) | `A3_notebook.ipynb` (Executed) | `A3_Dry_Bean_Varieties/data/README.md` | `70177784_A3_Report.pdf` (2 pages) | `VERIFIED / COMPLETED` |
+| **B1** | Fraudulent Job Postings (EMSCAD) | `B1_notebook.ipynb` (Colab-Ready) | `B1_Fake_Job_Postings/data/README.md` | Pending Colab execution | `IN PROGRESS` |
+| **B2** | Wine Critic Scores (WineEnthusiast) | `B2_notebook.ipynb` (Colab-Ready) | `B2_Wine_Review_Scores/data/README.md` | Pending Colab execution | `IN PROGRESS` |
+| **C1** | English-to-Urdu NMT (OPUS-100) | `C1_notebook.ipynb` (Colab-Ready) | `C1_English_Urdu_Translation/data/README.md` | Pending Colab GPU execution | `IN PROGRESS` |
+| **C2** | BBC News Summarisation (XSum) | `C2_notebook.ipynb` (Colab-Ready) | `C2_News_Summarisation/data/README.md` | Pending Colab GPU execution | `IN PROGRESS` |

@@ -19,7 +19,7 @@
 | **Graded Pool A Task** | **A2**: Predicting Concrete Compressive Strength (Numerical Regression) |
 | **Graded Pool B Task** | **B3**: Predicting Star Ratings of Clothing Reviews (Mixed Tabular + Text) |
 | **Graded Pool C Task** | **C3**: Image Captioning with CNN-LSTM (Seq2Seq Image-to-Text) |
-| **Bonus Tasks** | None (Attempting 3 required graded tasks) |
+| **Bonus Tasks (Attempted)** | **Complete (Executed + Report):** A1, A3 \| **Colab-Ready (Pending Execution + Report):** B1, B2, C1, C2 |
 
 ---
 
@@ -80,11 +80,17 @@ AI101-ML-Assignment/
 
 ## Quick Links to Notebooks & Reports
 
-| Task ID | Task Description | Executed Notebook | Final Report (PDF) | Report Source |
-| :--- | :--- | :--- | :--- | :--- |
-| **A2** | Concrete Compressive Strength | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [70177784_A2_Report.pdf](A2_Concrete_Strength/report/70177784_A2_Report.pdf) | [A2_Report.tex](A2_Concrete_Strength/report/source/A2_Report.tex) |
-| **B3** | Clothing Review Star Ratings | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [70177784_B3_Report.pdf](B3_Clothing_Reviews/report/70177784_B3_Report.pdf) | [B3_Report.tex](B3_Clothing_Reviews/report/source/B3_Report.tex) |
-| **C3** | Flickr8k Image Captioning | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [70177784_C3_Report.pdf](C3_Image_Captioning/report/70177784_C3_Report.pdf) | [C3_Report.tex](C3_Image_Captioning/report/source/C3_Report.tex) |
+| Task ID | Role | Task Description | Notebook | Final Report (PDF) | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **A1** | Bonus (Pool A) | Breast Cancer Diagnosis | [A1_notebook.ipynb](A1_Breast_Cancer_Diagnosis/A1_notebook.ipynb) | [70177784_A1_Report.pdf](A1_Breast_Cancer_Diagnosis/report/70177784_A1_Report.pdf) | Complete |
+| **A2** | **Graded (Pool A)** | Concrete Compressive Strength | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [70177784_A2_Report.pdf](A2_Concrete_Strength/report/70177784_A2_Report.pdf) | Complete |
+| **A3** | Bonus (Pool A) | Dry Bean Variety Recognition | [A3_notebook.ipynb](A3_Dry_Bean_Varieties/A3_notebook.ipynb) | [70177784_A3_Report.pdf](A3_Dry_Bean_Varieties/report/70177784_A3_Report.pdf) | Complete |
+| **B1** | Bonus (Pool B) | Fraudulent Job Postings | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | Pending Colab execution | Colab-Ready |
+| **B2** | Bonus (Pool B) | Wine Critic Scores | [B2_notebook.ipynb](B2_Wine_Review_Scores/B2_notebook.ipynb) | Pending Colab execution | Colab-Ready |
+| **B3** | **Graded (Pool B)** | Clothing Review Star Ratings | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [70177784_B3_Report.pdf](B3_Clothing_Reviews/report/70177784_B3_Report.pdf) | Complete |
+| **C1** | Bonus (Pool C) | English-to-Urdu Translation | [C1_notebook.ipynb](C1_English_Urdu_Translation/C1_notebook.ipynb) | Pending Colab GPU execution | Colab-Ready |
+| **C2** | Bonus (Pool C) | Abstractive News Summarisation | [C2_News_Summarisation/C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | Pending Colab GPU execution | Colab-Ready |
+| **C3** | **Graded (Pool C)** | Flickr8k Image Captioning | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [70177784_C3_Report.pdf](C3_Image_Captioning/report/70177784_C3_Report.pdf) | Complete |
 
 ---
 

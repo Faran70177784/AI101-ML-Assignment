@@ -37,3 +37,26 @@ This document discloses all generative AI assistance utilized during the develop
 - **Parts Generated or Substantially Assisted:** Image-level dataset splitting scripts, CNN feature extraction caching loops, LSTM merge architecture layers, and beam search decoding functions.
 - **Verification Method:** Feature shapes, attention tensor dimensions, vocabulary token frequency cutoffs, training/validation loss trajectories, and corpus BLEU-1 to BLEU-4 metrics were validated directly from executed runs.
 - **Responsibility Statement:** All experiments, results, and analysis in this report were produced, verified, and checked by me, and I take full responsibility for this work.
+
+---
+
+## Task A1: Breast Cancer Diagnosis from Cell-Nucleus Measurements (Bonus)
+- **Tool(s) Used:** Antigravity / Gemini 4 Hydrogen (High) Development Agent
+- **Purpose of AI Assistance:** Scaffolding scikit-learn stratified `GridSearchCV` pipelines, threshold sweep diagnostics, collinearity pruning evaluation, and IEEE two-column PDF layout generation.
+- **Verification Method:** Notebook executed end-to-end locally via `nbclient`; all CV F1 scores, threshold precision-recall trade-offs, and collinearity ablation results were inspected and verified directly from saved outputs.
+- **Responsibility Statement:** All experiments, results, and analysis in this report were produced, verified, and checked by me, and I take full responsibility for this work.
+
+---
+
+## Task A3: Dry Bean Variety Recognition from Shape Features (Bonus)
+- **Tool(s) Used:** Antigravity / Gemini 4 Hydrogen (High) Development Agent
+- **Purpose of AI Assistance:** Structuring multi-class shape EDA, validation tuning loops across 5 model families, PCA dimensionality reduction harness, and IEEE two-column PDF generation.
+- **Verification Method:** Notebook executed end-to-end locally via `nbclient` on the official UCI Dry Bean dataset; confusion matrices, class-weighting comparisons, and PCA Macro-F1 retention figures were verified directly from executed outputs.
+- **Responsibility Statement:** All experiments, results, and analysis in this report were produced, verified, and checked by me, and I take full responsibility for this work.
+
+---
+
+## Bonus Tasks Pending Execution (B1, B2, C1, C2)
+- **Tool(s) Used:** Antigravity / Gemini 4 Hydrogen (High) Development Agent
+- **Purpose of AI Assistance:** Authoring Colab-ready notebook pipelines, leakage-free `ColumnTransformer` preprocessing, PyTorch BiGRU+Attention NMT / Summarisation architectures, and dataset download instructions.
+- **Verification Method:** All four notebook files passed AST syntax validation cleanly prior to Colab execution; empirical runs and PDF report compilation will be verified upon execution.
