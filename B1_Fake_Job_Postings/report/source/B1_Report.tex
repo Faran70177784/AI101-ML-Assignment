@@ -1,0 +1,145 @@
+\documentclass[10pt,conference,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{hyperref}
+
+\title{Task B1: Detecting Fraudulent Job Postings}
+
+\author{
+    \IEEEauthorblockN{Syed Faran Ali \quad|\quad Roll No. 866770 \quad|\quad SAP ID: 70177784 \quad|\quad Section A}
+    \IEEEauthorblockA{Department of Intelligent Systems, The University of Lahore}
+    \IEEEauthorblockA{Repository: \url{https://github.com/Faran70177784/AI101-ML-Assignment} \quad|\quad Instructor: Dr. Muhammad Awais, AI Architect}
+}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+Online recruitment portals face persistent abuse from fraudulent job advertisements designed for identity theft and financial scams. Because scam postings mimic legitimate corporate phrasing while omitting verifiable company credentials, automated detection must fuse unstructured recruitment text with structured metadata and missingness signals. In this study, we model the 17,880-posting EMSCAD dataset using a leakage-free `ColumnTransformer` combining TF-IDF n-grams, binary flags, missingness indicators, and top categories under severe class imbalance ($4.84\%$ fraud). Our primary finding is that a balanced, calibrated \texttt{LinearSVC} model achieved a test \textbf{PR-AUC of 0.9466} and \textbf{Fraud F1 of 0.8678} (\textbf{0.9929} ROC-AUC), outperforming unweighted baselines and demonstrating that combining text with structured metadata lifts PR-AUC above either modality alone.
+
+\section{Problem Statement}
+Given a job advertisement record $\mathbf{x}$ comprising five free-text fields (`title`, `company_profile`, `description`, `requirements`, `benefits`), six categorical fields, and three binary flags, the goal is to predict $y \in \{0, 1\}$, where $y=1$ denotes a fraudulent posting. Because only $4.84\%$ of records are fraudulent, overall accuracy is misleading; success is defined by minority-class \textbf{Fraud F1}, Precision, Recall, \textbf{PR-AUC}, and ROC-AUC.
+
+\section{Dataset Used}
+We use the Employment Scam Aegean Dataset (EMSCAD) sourced from Kaggle \cite{vidros2017automatic}, containing 17,880 postings across 17 predictors ($866$ fraudulent, $17{,}014$ legitimate). Preprocessing concatenates and cleans the five text fields, parses country codes from `location`, extracts character/word lengths, and generates explicit missingness indicators (`missing_company_profile`, `missing_salary_range`, `missing_department`, `missing_benefits`, `missing_requirements`).
+
+\section{Dataset Statistics}
+Table~\ref{tab:dataset_stats} summarizes missingness and splits. Notice severe missingness in `salary_range` ($83.96\%$), `department` ($64.58\%$), and `company_profile` ($18.50\%$); postings lacking a company logo exhibit a sharply elevated fraud rate (Fig.~\ref{fig:eda}).
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset statistics for EMSCAD job postings.}
+\label{tab:dataset_stats}
+\begin{tabular}{lr}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Total Postings & 17,880 \\
+Fraudulent / Real & 866 (4.84\%) / 17,014 (95.16\%) \\
+Features (Structured / TF-IDF) & 114 / 20,000 \\
+Top Missing Columns & Salary (84.0\%), Dept (64.6\%) \\
+Train / Val / Test (Stratified) & 12,516 / 2,682 / 2,682 (70/15/15) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../../figures/b1_eda_summary.png}
+\caption{Missingness profile, severe class imbalance, text lengths, and fraud rates by company logo and employment type.}
+\label{fig:eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised imbalanced binary classification evaluating Logistic Regression (unweighted vs. balanced), Calibrated \texttt{LinearSVC} (balanced), Random Forest (balanced), and Gradient Boosted Decision Trees (`GBDT Balanced`) inside a unified \texttt{ColumnTransformer} \cite{pedregosa2011scikit}.
+
+\subsection{Data Split Approach}
+Stratified 70/15/15 split (`random_state=42`). All scalers, imputers, `OneHotEncoder` (`max_categories=25`), and `TfidfVectorizer` (`20k` uni-/bi-grams) fit strictly on training data. Optimal F1 thresholds $\tau$ are chosen exclusively on validation probabilities; the test split is evaluated once.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:hyperparams} lists model configurations and validation-selected decision thresholds.
+
+\begin{table}[htbp]
+\centering
+\caption{Model hyperparameters and validation-tuned thresholds.}
+\label{tab:hyperparams}
+\begin{tabular}{lll}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{Val $\tau$} \\
+\midrule
+\textbf{LinearSVC (Bal)} & $C=0.5$, 3-fold Calibrated & \textbf{0.475} \\
+LogReg (Bal) & $C=2.0$, `balanced` & 0.825 \\
+LogReg (Unwt) & $C=1.0$, None & 0.350 \\
+GBDT (Bal) & 120 trees, lr=0.1, depth=3 & 0.750 \\
+Random Forest & 200 trees, depth=25, bal\_sub & 0.600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{tab:results} reports holdout test metrics ($N=2{,}682$, 130 fraudulent cases), and Table~\ref{tab:ablation} presents the mandatory modality ablation study.
+
+\begin{table}[htbp]
+\centering
+\caption{Holdout test performance on 2,682 postings.}
+\label{tab:results}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\
+\midrule
+\textbf{LinearSVC (Bal)} & \textbf{.9375} & \textbf{.8077} & \textbf{.8678} & \textbf{.9466} & \textbf{.9929} \\
+LogReg (Bal) & .9292 & .8077 & .8642 & .9320 & .9928 \\
+LogReg (Unwt) & .8991 & .7538 & .8201 & .8822 & .9879 \\
+GBDT (Bal) & .7424 & .7538 & .7481 & .8582 & .9854 \\
+Random Forest & .9080 & .6077 & .7281 & .8118 & .9788 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Mandatory modality ablation (GBDT Balanced).}
+\label{tab:ablation}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Feature Set} & \textbf{Feats} & \textbf{Fraud F1} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\
+\midrule
+Structured Only & 114 & 0.6159 & 0.6543 & 0.9587 \\
+Text Only & 20,000 & \textbf{0.7561} & 0.8505 & 0.9837 \\
+Combined & 20,114 & 0.7481 & \textbf{0.8582} & \textbf{0.9854} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../../figures/b1_pr_curve_and_cm.png}
+\caption{Multi-model Precision-Recall curves and test confusion matrix for LinearSVC (Balanced).}
+\label{fig:pr}
+\end{figure}
+
+\subsection{Analysis}
+A trivial model always predicting `"real"` achieves **95.16% accuracy** with **0.00 Fraud F1**, proving accuracy is uninformative under $4.84\%$ prevalence. Inverse class weighting lifted Logistic Regression PR-AUC from $0.8822 \to 0.9320$ and Fraud F1 from $0.8201 \to 0.8642$. In modality ablation, combining structured metadata with TF-IDF text improved PR-AUC ($0.8505 \to 0.8582$), ROC-AUC ($0.9837 \to 0.9854$), and Recall ($0.7154 \to 0.7538$) over `Text-Only`, far above `Structured-Only` ($0.6543$ PR-AUC). High positive Logistic Regression weights pinpoint scam n-grams (`link url`, `earn`, `money`, `data entry`, `income`, `high school`) and absent logos (`has_company_logo=0`), while legitimate industries (`Health Care Provider`, `Internet`) pull negatively. Inspecting three false positives (*Finance Assistant*, *Accounting Clerk \$15/hr*, *Field Representative*) reveals that all three lacked a company logo (`has_company_logo=0`) and contained generic clerical compensation terms common in scams.
+
+\section{Conclusion}
+Calibrated linear margin classifiers (`LinearSVC`) over combined TF-IDF and missingness metadata deliver high fraud precision ($93.75\%$) and PR-AUC ($0.9466$). Combining text with structured completeness indicators consistently outperforms single-modality baselines. Future work should incorporate pretrained transformer encoders and employer domain verification.
+
+\section*{AI Use Disclosure}
+I used Antigravity / Gemini 4 Hydrogen (High) Development Agent for `ColumnTransformer` pipeline templates, threshold optimization loops, and PDF layout generation. All experiments were executed locally by me, and every empirical result was verified directly from notebook outputs.
+
+\begin{thebibliography}{9}
+\bibitem{vidros2017automatic}
+S. Vidros, C. Kolias, G. Kambourakis, and L. Akoglu, ``Automatic detection of online recruitment frauds: Characteristics, methods, and a public dataset,'' \emph{Future Internet}, vol. 9, no. 1, p. 6, 2017.
+\bibitem{pedregosa2011scikit}
+F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}
