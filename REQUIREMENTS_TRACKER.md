@@ -128,7 +128,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **A1** | Breast Cancer Diagnosis (UCI ID 17) | `A1_notebook.ipynb` (Executed) | `A1_Breast_Cancer_Diagnosis/data/README.md` | `70177784_A1_Report.pdf` (2 pages) | `VERIFIED / COMPLETED` |
 | **A3** | Dry Bean Variety Recognition (UCI ID 602) | `A3_notebook.ipynb` (Executed) | `A3_Dry_Bean_Varieties/data/README.md` | `70177784_A3_Report.pdf` (2 pages) | `VERIFIED / COMPLETED` |
-| **B1** | Fraudulent Job Postings (EMSCAD) | `B1_notebook.ipynb` (Colab-Ready) | `B1_Fake_Job_Postings/data/README.md` | Pending Colab execution | `IN PROGRESS` |
-| **B2** | Wine Critic Scores (WineEnthusiast) | `B2_notebook.ipynb` (Colab-Ready) | `B2_Wine_Review_Scores/data/README.md` | Pending Colab execution | `IN PROGRESS` |
+| **B1** | Fraudulent Job Postings (EMSCAD) | `B1_notebook.ipynb` (Executed) | `B1_Fake_Job_Postings/data/README.md` | `70177784_B1_Report.pdf` (2 pages) | `VERIFIED / COMPLETED` |
+| **B2** | Wine Critic Scores (WineEnthusiast) | `B2_notebook.ipynb` (Executed) | `B2_Wine_Review_Scores/data/README.md` | `70177784_B2_Report.pdf` (2 pages) | `VERIFIED / COMPLETED` |
 | **C1** | English-to-Urdu NMT (OPUS-100) | `C1_notebook.ipynb` (Colab-Ready) | `C1_English_Urdu_Translation/data/README.md` | Pending Colab GPU execution | `IN PROGRESS` |
 | **C2** | BBC News Summarisation (XSum) | `C2_notebook.ipynb` (Colab-Ready) | `C2_News_Summarisation/data/README.md` | Pending Colab GPU execution | `IN PROGRESS` |

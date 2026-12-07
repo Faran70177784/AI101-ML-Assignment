@@ -56,7 +56,23 @@ This document discloses all generative AI assistance utilized during the develop
 
 ---
 
-## Bonus Tasks Pending Execution (B1, B2, C1, C2)
+## Task B1: Detecting Fraudulent Job Postings (Bonus)
 - **Tool(s) Used:** Antigravity / Gemini 4 Hydrogen (High) Development Agent
-- **Purpose of AI Assistance:** Authoring Colab-ready notebook pipelines, leakage-free `ColumnTransformer` preprocessing, PyTorch BiGRU+Attention NMT / Summarisation architectures, and dataset download instructions.
-- **Verification Method:** All four notebook files passed AST syntax validation cleanly prior to Colab execution; empirical runs and PDF report compilation will be verified upon execution.
+- **Purpose of AI Assistance:** Scaffolding sparse multimodal `ColumnTransformer` pipelines, validation F1 threshold optimization, modality ablation loops, false-positive error inspection, and IEEE two-column PDF generation.
+- **Verification Method:** Notebook executed end-to-end locally via `nbclient` on the 17,880-posting EMSCAD dataset; PR-AUC, ROC-AUC, Fraud F1, modality ablation, and concrete false-positive examples were verified directly from executed notebook outputs and CSV exports.
+- **Responsibility Statement:** All experiments, results, and analysis in this report were produced, verified, and checked by me, and I take full responsibility for this work.
+
+---
+
+## Task B2: Predicting Wine Critic Scores from Tasting Notes and Metadata (Bonus)
+- **Tool(s) Used:** Antigravity / Gemini 4 Hydrogen (High) Development Agent
+- **Purpose of AI Assistance:** Authoring pre-split exact-deduplication guards, `log1p(price)` + 25k TF-IDF `ColumnTransformer` regression pipelines, score-band error analysis, and IEEE two-column PDF generation.
+- **Verification Method:** Notebook executed end-to-end locally via `nbclient` on the 129,971-row WineEnthusiast dataset (119,955 clean unique reviews); Ridge/GBDT/SGD metrics, modality ablation, banded MAE shrinkage, and deduplication leakage check were verified directly from notebook outputs.
+- **Responsibility Statement:** All experiments, results, and analysis in this report were produced, verified, and checked by me, and I take full responsibility for this work.
+
+---
+
+## Bonus Tasks Pending GPU Execution (C1, C2)
+- **Tool(s) Used:** Antigravity / Gemini 4 Hydrogen (High) Development Agent
+- **Purpose of AI Assistance:** Authoring Colab-ready PyTorch BiGRU+Attention NMT / Summarisation and pretrained Transformer fine-tuning notebook pipelines with dataset loading and evaluation scaffolding.
+- **Verification Method:** Both notebooks (`C1_notebook.ipynb` and `C2_notebook.ipynb`) passed AST syntax validation cleanly; empirical runs on Google Colab T4 GPU and PDF report compilation will be verified upon GPU execution.
