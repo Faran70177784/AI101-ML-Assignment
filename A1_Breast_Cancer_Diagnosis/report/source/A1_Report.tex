@@ -1,0 +1,133 @@
+\documentclass[10pt,conference,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{hyperref}
+
+\title{Task A1: Breast Cancer Diagnosis from Cell-Nucleus Measurements}
+
+\author{
+    \IEEEauthorblockN{Syed Faran Ali \quad|\quad Roll No. 866770 \quad|\quad SAP ID: 70177784 \quad|\quad Section A}
+    \IEEEauthorblockA{Department of Intelligent Systems, The University of Lahore}
+    \IEEEauthorblockA{Repository: \url{https://github.com/Faran70177784/AI101-ML-Assignment} \quad|\quad Instructor: Dr. Muhammad Awais, AI Architect}
+}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+Early and accurate clinical diagnosis of breast masses from fine-needle aspirate (FNA) cell-nucleus imagery is critical in oncology, where missed malignancies delay treatment while excessive false alarms cause unnecessary surgical biopsies. Automated computer-aided diagnosis enables rapid triage directly from quantitative nuclear morphology descriptors. In this study, we benchmark six supervised binary classifiers on the 569-sample Breast Cancer Wisconsin (Diagnostic) dataset using leakage-free scaling pipelines and 5-fold stratified cross-validation. Our primary empirical finding is that tuned Support Vector Machines (SVM RBF) and Random Forests both achieved a test F1-score of \textbf{0.9630} (\textbf{97.37\%} accuracy, \textbf{0.9950} ROC-AUC), while lowering the probability threshold from $0.50$ to $0.25$ raises malignant recall from \textbf{0.9286} to \textbf{0.9524} at a precision cost of only \textbf{0.0698}.
+
+\section{Problem Statement}
+Given a feature vector $\mathbf{x} \in \mathbb{R}^{30}$ capturing the mean, standard error, and worst values of ten cell-nucleus geometric properties (radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension), the formal objective is to learn a binary classifier $f: \mathbf{x} \mapsto y \in \{0, 1\}$, where $y=1$ denotes malignant and $y=0$ denotes benign. Primary metrics are malignant Recall, Precision, F1-score, and ROC-AUC. Crucially, screening imposes highly asymmetric error costs: False Negatives (missed malignancies) are clinically far costlier than False Positives.
+
+\section{Dataset Used}
+We utilize the official Breast Cancer Wisconsin (Diagnostic) dataset (UCI ID 17) accessed via \texttt{sklearn.datasets.load\_breast\_cancer} \cite{street1993nuclear}. The dataset contains 569 diagnostic FNA samples across 30 real-valued inputs with zero missing values (Table~\ref{tab:dataset_stats}). Following clinical screening semantics, labels are mapped explicitly so Malignant $= 1$ ($N=212$, $37.26\%$) and Benign $= 0$ ($N=357$, $62.74\%$). No rows were removed.
+
+\section{Dataset Statistics}
+Table~\ref{tab:dataset_stats} summarizes the cohort and split counts. Exploratory correlation analysis reveals strong geometric collinearity ($|r| > 0.90$) across size triples (`radius`, `perimeter`, `area`) across mean, error, and worst tiers.
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset statistics for Wisconsin Breast Cancer.}
+\label{tab:dataset_stats}
+\begin{tabular}{lr}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after cleaning) & 569 \\
+Features (numeric / cat / text) & 30 / 0 / 0 \\
+Target distribution (Malignant / Benign) & 212 (37.3\%) / 357 (62.7\%) \\
+Mean radius (mean $\pm$ sd) & $14.13 \pm 3.52$ \\
+Missing values (\%) & 0.0\% \\
+Train / test split (Stratified 80/20) & 455 / 114 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../../figures/a1_eda_distributions.png}
+\caption{Class balance and discriminative nuclear measurements (`mean radius` and `worst concave points`).}
+\label{fig:eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised binary classification comparing six models: Logistic Regression (linear baseline), SVM (RBF kernel), $k$-Nearest Neighbors ($k$-NN), Random Forest, Gradient Boosting, and MLPClassifier \cite{pedregosa2011scikit}. All classifiers wrap \texttt{StandardScaler} inside scikit-learn \texttt{Pipeline} objects.
+
+\subsection{Data Split Approach}
+Stratified 80/20 train/test split (455 train, 114 test) with `random_state=42`. Hyperparameters are tuned exclusively via 5-fold stratified \texttt{GridSearchCV} on the training split optimizing malignant F1; the test set is evaluated once.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:hyperparams} lists hyperparameter search spaces and selected optima.
+
+\begin{table}[htbp]
+\centering
+\caption{Hyperparameter search and selected optima.}
+\label{tab:hyperparams}
+\begin{tabular}{lll}
+\toprule
+\textbf{Model} & \textbf{Search Space} & \textbf{Selected} \\
+\midrule
+Logistic Regression & $C \in \{0.01, 0.1, 1, 10, 50\}$ & $C=1.0$ \\
+SVM (RBF) & $C \in \{0.1\dots 50\}, \gamma$ & $C=5.0$, scale \\
+Random Forest & $n \in \{100, 250\}$, depth & $n=100, d=5$ \\
+Gradient Boosting & $n \in \{100, 200\}, \text{lr}$ & $n=200, \text{lr}=0.1, d=2$ \\
+$k$-NN & $k \in \{3,5,7,9,11\}$ & $k=3$, uniform \\
+MLP Classifier & $\alpha \in \{10^{-4}, 10^{-3}, 10^{-2}\}$ & $(64,32), \alpha=10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{tab:results} compares all six tuned models on the identical 114-sample holdout test partition, alongside 5-fold CV F1 (`mean +- std`).
+
+\begin{table}[htbp]
+\centering
+\caption{Holdout test performance (Malignant = Positive).}
+\label{tab:results}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{CV F1} & \textbf{Acc} & \textbf{Prec} & \textbf{Rec} & \textbf{F1 / AUC} \\
+\midrule
+Random Forest & $0.955\pm.028$ & \textbf{0.974} & \textbf{1.000} & \textbf{0.929} & \textbf{0.963} / .995 \\
+SVM (RBF) & $\mathbf{0.973\pm.012}$ & \textbf{0.974} & \textbf{1.000} & \textbf{0.929} & \textbf{0.963} / .995 \\
+Logistic Reg. & $0.964\pm.021$ & 0.965 & 0.975 & 0.929 & 0.951 / \textbf{.996} \\
+Grad. Boosting & $0.965\pm.012$ & 0.965 & 1.000 & 0.905 & 0.950 / .993 \\
+$k$-NN & $0.963\pm.025$ & 0.939 & 0.973 & 0.857 & 0.911 / .983 \\
+MLP Classifier & $0.816\pm.110$ & 0.860 & 0.964 & 0.643 & 0.771 / .978 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../../figures/a1_confusion_and_roc.png}
+\caption{Test confusion matrix (Random Forest / SVM) and multi-model ROC curves.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Analysis}
+SVM (RBF) and Random Forest achieve the top test F1 of $0.9630$ ($97.37\%$ accuracy), while SVM achieves the strongest 5-fold CV F1 ($0.9731 \pm 0.0117$). Accuracy alone is misleading because $62.74\%$ benign prevalence lets a trivial baseline hit $62.7\%$ with zero cancer recall, and accuracy hides asymmetric False Negative cost. Lowering the decision threshold on the top model from $\tau=0.50$ to $\tau=0.25$ raises Malignant Recall from $0.9286$ to \textbf{0.9524} (reducing False Negatives from $3 \to 2$) while raising False Positives ($0 \to 3$), costing \textbf{0.0698} precision ($1.0000 \to 0.9302$). Key predictors (`worst concave points`, `worst radius`, `worst perimeter`, `worst area`) reflect boundary irregularity and nuclear enlargement. Pruning $10$ strongly correlated features ($|r| > 0.90$, leaving $20$) improved SVM (F1 $0.9630 \to 0.9756$) and Logistic Regression ($0.9512 \to 0.9630$), but reduced Random Forest ($0.9630 \to 0.9136$) because random feature subsampling benefits from redundant surrogates.
+
+\section{Conclusion}
+Regularized margin and kernel classifiers (SVM RBF and Logistic Regression) paired with tree ensembles deliver near-ceiling discrimination ($\text{ROC-AUC} \approx 0.995$) on cell-nucleus measurements. Threshold calibration ($\tau=0.25$) cleanly satisfies clinical recall targets ($\ge 0.95$) with minimal precision loss. Future validation should test probability calibration across external multi-hospital cohorts.
+
+\section*{AI Use Disclosure}
+I used Antigravity / Gemini 4 Hydrogen (High) Development Agent for scikit-learn pipeline templates, grid-search harnesses, and document formatting. All notebooks were executed locally, and all empirical outputs and analyses were verified by me.
+
+\begin{thebibliography}{9}
+\bibitem{street1993nuclear}
+W. N. Street, W. H. Wolberg, and O. L. Mangasarian, ``Nuclear feature extraction for breast tumor diagnosis,'' in \emph{IS\&T/SPIE Int. Symp. Electronic Imaging}, vol. 1905, pp. 861--870, 1993.
+\bibitem{pedregosa2011scikit}
+F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}
