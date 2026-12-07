@@ -78,7 +78,12 @@ from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import Ridge, SGDRegressor
-from lightgbm import LGBMRegressor
+from sklearn.ensemble import GradientBoostingRegressor
+try:
+    from lightgbm import LGBMRegressor
+    HAS_LGBM = True
+except ImportError:
+    HAS_LGBM = False
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
 
 SEED = 42
@@ -88,17 +93,27 @@ np.random.seed(SEED)
 plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
 os.makedirs("figures", exist_ok=True)
 os.makedirs("models", exist_ok=True)
-print(f"Python {sys.version.split()[0]} | Pandas {pd.__version__} | Ready.")""")
+print(f"Python {sys.version.split()[0]} | Pandas {pd.__version__} | LightGBM={'Available' if HAS_LGBM else 'Using GradientBoosting fallback'}.")""")
 
     add_md("## 2. Dataset Acquisition & Mandatory Pre-Split De-Duplication")
     add_code("""def acquire_wine_data():
     for p in ["winemag-data-130k-v2.csv", os.path.join("data", "winemag-data-130k-v2.csv")]:
         if os.path.exists(p):
+            print(f"[+] Loading local dataset: {p}")
             return pd.read_csv(p, index_col=0)
-    import kagglehub
-    path = kagglehub.dataset_download("zynicide/wine-reviews")
-    target = os.path.join(path, "winemag-data-130k-v2.csv")
-    return pd.read_csv(target, index_col=0)
+    try:
+        import kagglehub
+        path = kagglehub.dataset_download("zynicide/wine-reviews")
+        target = os.path.join(path, "winemag-data-130k-v2.csv")
+        return pd.read_csv(target, index_col=0)
+    except Exception:
+        pass
+    os.makedirs("data", exist_ok=True)
+    url = "https://raw.githubusercontent.com/kurtshiple/Project1-Wine-Data-Analysis-And-Natural-Language-Processing/master/csvs/winemag-data-130k-v2.csv"
+    print("[+] Downloading Wine Reviews dataset from public mirror...")
+    df_dl = pd.read_csv(url, index_col=0)
+    df_dl.to_csv(os.path.join("data", "winemag-data-130k-v2.csv"))
+    return df_dl
 
 df_raw = acquire_wine_data()
 print(f"Raw Dataset Shape: {df_raw.shape[0]:,} rows x {df_raw.shape[1]} columns")
@@ -189,8 +204,12 @@ for a in [0.5, 1.0, 3.0, 10.0]:
 models = {
     "Mean Baseline": DummyRegressor(strategy="mean"),
     f"Ridge (alpha={best_alpha})": Ridge(alpha=best_alpha, solver="lsqr", random_state=SEED),
-    "SGDRegressor (Huber/Squared)": SGDRegressor(alpha=1e-5, max_iter=50, penalty="l2", random_state=SEED),
-    "LightGBM Regressor": LGBMRegressor(n_estimators=350, learning_rate=0.08, num_leaves=63, subsample=0.8, colsample_bytree=0.8, random_state=SEED, verbose=-1, n_jobs=-1)
+    "SGDRegressor (L2)": SGDRegressor(alpha=1e-5, max_iter=50, penalty="l2", random_state=SEED),
+    "GBDT Regressor": (
+        LGBMRegressor(n_estimators=350, learning_rate=0.08, num_leaves=63, subsample=0.8, colsample_bytree=0.8, random_state=SEED, verbose=-1, n_jobs=-1)
+        if HAS_LGBM else
+        GradientBoostingRegressor(n_estimators=80, learning_rate=0.1, max_depth=4, subsample=0.5, max_features="sqrt", random_state=SEED)
+    )
 }
 
 res_rows = []
@@ -219,7 +238,7 @@ for mode in ["metadata", "text", "combined"]:
     Xte = pr.transform(X_test)
     for m_name, reg in [
         ("Ridge", Ridge(alpha=best_alpha, solver="lsqr", random_state=SEED)),
-        ("LightGBM", LGBMRegressor(n_estimators=300, learning_rate=0.08, num_leaves=63, random_state=SEED, verbose=-1, n_jobs=-1))
+        ("GBDT", LGBMRegressor(n_estimators=300, learning_rate=0.08, num_leaves=63, random_state=SEED, verbose=-1, n_jobs=-1) if HAS_LGBM else GradientBoostingRegressor(n_estimators=60, learning_rate=0.1, max_depth=4, subsample=0.5, max_features="sqrt", random_state=SEED))
     ]:
         reg.fit(Xtr, y_train)
         p = reg.predict(Xte)

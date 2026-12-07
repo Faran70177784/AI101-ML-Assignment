@@ -1,0 +1,5 @@
+Model,Test MAE,Test RMSE,Test R2
+Ridge (alpha=3.0),1.1777,1.4962,0.7664
+GBDT Regressor,1.9337,2.4019,0.3981
+Mean Baseline,2.5378,3.0959,-0.0
+SGDRegressor (L2),1.9941,3.2999,-0.1361
