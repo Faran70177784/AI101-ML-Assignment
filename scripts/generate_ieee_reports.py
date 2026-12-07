@@ -692,10 +692,262 @@ def generate_a3_report():
 
     build_pdf(out_path, "A3", "Dry Bean Variety Recognition from Shape Features", p1_c1, p1_c2, p2_c1, p2_c2)
 
+# ----------------- TASK B1 BUILDER -----------------
+def generate_b1_report():
+    out_path = os.path.join(ROOT_DIR, "B1_Fake_Job_Postings", "report", f"{SAP_ID}_B1_Report.pdf")
+    fig_dir = os.path.join(ROOT_DIR, "B1_Fake_Job_Postings", "figures")
+    styles = create_styles()
+
+    p1_c1 = [
+        Paragraph("1. Introduction", styles['h1']),
+        Paragraph("Online recruitment portals face persistent abuse from fraudulent job advertisements designed for identity theft and financial scams. Because scam postings mimic legitimate corporate phrasing while omitting verifiable company credentials, automated detection must fuse unstructured recruitment text with structured metadata and missingness signals. In this study, we model the 17,880-posting EMSCAD dataset using a leakage-free <code>ColumnTransformer</code> combining TF-IDF n-grams, binary flags, missingness indicators, and top categories under severe class imbalance (4.84% fraud). Our primary finding is that a balanced, calibrated <code>LinearSVC</code> model achieved a test <b>PR-AUC of 0.9466</b> and <b>Fraud F1 of 0.8678</b> (<b>0.9929</b> ROC-AUC), outperforming unweighted baselines and demonstrating that combining text with structured metadata lifts PR-AUC above either modality alone.", styles['body']),
+        Paragraph("2. Problem Statement", styles['h1']),
+        Paragraph("Given a job advertisement record <b>x</b> comprising five free-text fields (<i>title, company_profile, description, requirements, benefits</i>), six categorical attributes, and three binary flags, the goal is to predict <i>y</i> &isin; {0, 1}, where <i>y</i>=1 denotes a fraudulent posting. Because only 4.84% of records are fraudulent, raw accuracy is misleading; success is defined by minority-class <b>Fraud F1</b>, Precision, Recall, <b>PR-AUC</b>, and ROC-AUC.", styles['body']),
+        Paragraph("3. Dataset Used", styles['h1']),
+        Paragraph("We utilize the Employment Scam Aegean Dataset (EMSCAD) sourced from Kaggle (Vidros et al., 2017), containing 17,880 postings across 17 predictors (866 fraudulent, 17,014 real). Preprocessing cleans and merges the five text fields, parses country codes from <i>location</i>, extracts character/word lengths, and generates explicit binary missingness indicators for sparse fields.", styles['body']),
+        Paragraph("4. Dataset Statistics", styles['h1']),
+        Paragraph("Table 1 summarizes cohort splits and missingness. Notably, <i>salary_range</i> is missing in 83.96% of records, <i>department</i> in 64.58%, and <i>company_profile</i> in 18.50%; postings without a company logo show markedly higher fraud rates (Fig. 1).", styles['body'])
+    ]
+
+    t1_data = [
+        [Paragraph("<b>Property</b>", styles['table_head']), Paragraph("<b>Value</b>", styles['table_head'])],
+        [Paragraph("Total Postings", styles['table_cell_l']), Paragraph("17,880", styles['table_cell'])],
+        [Paragraph("Fraudulent / Real", styles['table_cell_l']), Paragraph("866 (4.84%) / 17,014 (95.16%)", styles['table_cell'])],
+        [Paragraph("Features (Structured / Text)", styles['table_cell_l']), Paragraph("114 / 20,000 TF-IDF", styles['table_cell'])],
+        [Paragraph("Top Missing Columns", styles['table_cell_l']), Paragraph("Salary (84.0%), Dept (64.6%)", styles['table_cell'])],
+        [Paragraph("Train / Val / Test (70/15/15)", styles['table_cell_l']), Paragraph("12,516 / 2,682 / 2,682", styles['table_cell'])]
+    ]
+    t1 = Table(t1_data, colWidths=[COL_W*0.54, COL_W*0.46])
+    t1.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig1_img = RLImage(os.path.join(fig_dir, "b1_eda_summary.png"), width=COL_W, height=COL_W*0.64)
+
+    t2_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>Configuration</b>", styles['table_head']), Paragraph("<b>Val &tau;</b>", styles['table_head'])],
+        [Paragraph("<b>LinearSVC (Bal)</b>", styles['table_cell_l']), Paragraph("C=0.5, Calibrated (cv=3)", styles['table_cell']), Paragraph("<b>0.475</b>", styles['table_cell'])],
+        [Paragraph("LogReg (Balanced)", styles['table_cell_l']), Paragraph("C=2.0, class_weight=bal", styles['table_cell']), Paragraph("0.825", styles['table_cell'])],
+        [Paragraph("LogReg (Unweighted)", styles['table_cell_l']), Paragraph("C=1.0, class_weight=None", styles['table_cell']), Paragraph("0.350", styles['table_cell'])],
+        [Paragraph("GBDT (Balanced)", styles['table_cell_l']), Paragraph("120 trees, lr=0.1, d=3", styles['table_cell']), Paragraph("0.750", styles['table_cell'])],
+        [Paragraph("Random Forest (Bal)", styles['table_cell_l']), Paragraph("200 trees, depth=25", styles['table_cell']), Paragraph("0.600", styles['table_cell'])]
+    ]
+    t2 = Table(t2_data, colWidths=[COL_W*0.36, COL_W*0.46, COL_W*0.18])
+    t2.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    p1_c2 = [
+        t1,
+        Paragraph("<b>Table 1:</b> Dataset statistics for EMSCAD postings.", styles['caption']),
+        fig1_img,
+        Paragraph("<b>Figure 1:</b> Column missingness, class skew, text length, and fraud rates by logo and employment type.", styles['caption']),
+        Paragraph("5. Methodology", styles['h1']),
+        Paragraph("<b>5.1 Learning Setting:</b> Imbalanced binary classification benchmarking Logistic Regression (unweighted vs. balanced), Calibrated LinearSVC (balanced), Random Forest, and GBDT.", styles['body']),
+        Paragraph("<b>5.2 Data Split Approach:</b> Stratified 70/15/15 split (seed 42). All imputers, scalers, one-hot encoders, and 20k TF-IDF uni-/bi-grams fit strictly on training data. Optimal F1 thresholds are tuned on validation probabilities; test evaluation occurs once.", styles['body']),
+        Paragraph("<b>5.3 Parameter Settings:</b> Thresholds and model settings appear in Table 2.", styles['body']),
+        t2,
+        Paragraph("<b>Table 2:</b> Model settings and validation-tuned thresholds.", styles['caption'])
+    ]
+
+    t3_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>Prec</b>", styles['table_head']), Paragraph("<b>Rec</b>", styles['table_head']), Paragraph("<b>F1</b>", styles['table_head']), Paragraph("<b>PR-AUC</b>", styles['table_head']), Paragraph("<b>ROC</b>", styles['table_head'])],
+        [Paragraph("<b>LinearSVC (Bal)</b>", styles['table_cell_l']), Paragraph("<b>.9375</b>", styles['table_cell']), Paragraph("<b>.8077</b>", styles['table_cell']), Paragraph("<b>.8678</b>", styles['table_cell']), Paragraph("<b>.9466</b>", styles['table_cell']), Paragraph("<b>.9929</b>", styles['table_cell'])],
+        [Paragraph("LogReg (Bal)", styles['table_cell_l']), Paragraph(".9292", styles['table_cell']), Paragraph(".8077", styles['table_cell']), Paragraph(".8642", styles['table_cell']), Paragraph(".9320", styles['table_cell']), Paragraph(".9928", styles['table_cell'])],
+        [Paragraph("LogReg (Unwt)", styles['table_cell_l']), Paragraph(".8991", styles['table_cell']), Paragraph(".7538", styles['table_cell']), Paragraph(".8201", styles['table_cell']), Paragraph(".8822", styles['table_cell']), Paragraph(".9879", styles['table_cell'])],
+        [Paragraph("GBDT (Bal)", styles['table_cell_l']), Paragraph(".7424", styles['table_cell']), Paragraph(".7538", styles['table_cell']), Paragraph(".7481", styles['table_cell']), Paragraph(".8582", styles['table_cell']), Paragraph(".9854", styles['table_cell'])],
+        [Paragraph("Random Forest", styles['table_cell_l']), Paragraph(".9080", styles['table_cell']), Paragraph(".6077", styles['table_cell']), Paragraph(".7281", styles['table_cell']), Paragraph(".8118", styles['table_cell']), Paragraph(".9788", styles['table_cell'])]
+    ]
+    t3 = Table(t3_data, colWidths=[COL_W*0.30, COL_W*0.13, COL_W*0.13, COL_W*0.13, COL_W*0.16, COL_W*0.15])
+    t3.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    t4_data = [
+        [Paragraph("<b>Feature Set (GBDT Bal)</b>", styles['table_head']), Paragraph("<b>Feats</b>", styles['table_head']), Paragraph("<b>F1</b>", styles['table_head']), Paragraph("<b>PR-AUC</b>", styles['table_head']), Paragraph("<b>ROC</b>", styles['table_head'])],
+        [Paragraph("Structured Only", styles['table_cell_l']), Paragraph("114", styles['table_cell']), Paragraph("0.6159", styles['table_cell']), Paragraph("0.6543", styles['table_cell']), Paragraph("0.9587", styles['table_cell'])],
+        [Paragraph("Text Only", styles['table_cell_l']), Paragraph("20,000", styles['table_cell']), Paragraph("<b>0.7561</b>", styles['table_cell']), Paragraph("0.8505", styles['table_cell']), Paragraph("0.9837", styles['table_cell'])],
+        [Paragraph("<b>Combined</b>", styles['table_cell_l']), Paragraph("<b>20,114</b>", styles['table_cell']), Paragraph("0.7481", styles['table_cell']), Paragraph("<b>0.8582</b>", styles['table_cell']), Paragraph("<b>0.9854</b>", styles['table_cell'])]
+    ]
+    t4 = Table(t4_data, colWidths=[COL_W*0.36, COL_W*0.16, COL_W*0.16, COL_W*0.16, COL_W*0.16])
+    t4.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig2_img = RLImage(os.path.join(fig_dir, "b1_pr_curve_and_cm.png"), width=COL_W, height=COL_W*0.42)
+
+    p2_c1 = [
+        Paragraph("6. Results and Analysis", styles['h1']),
+        Paragraph("<b>6.1 Results:</b> Test evaluation across 2,682 holdout postings (130 fraudulent) appears in Table 3, with modality ablation in Table 4.", styles['body']),
+        t3,
+        Paragraph("<b>Table 3:</b> Holdout test performance (2,682 postings). Best values in bold.", styles['caption']),
+        t4,
+        Paragraph("<b>Table 4:</b> Mandatory modality ablation (GBDT Balanced).", styles['caption']),
+        fig2_img,
+        Paragraph("<b>Figure 2:</b> Multi-model Precision-Recall curves and test confusion matrix for LinearSVC (Balanced).", styles['caption'])
+    ]
+
+    p2_c2 = [
+        Paragraph("<b>6.2 Analysis:</b> A naive baseline predicting &ldquo;real&rdquo; everywhere achieves <b>95.16% accuracy</b> with <b>0.00 Fraud F1</b>, proving accuracy is misleading under severe 4.84% skew. Class weighting boosted Logistic Regression PR-AUC from 0.8822 &rarr; 0.9320 (+0.0498) and F1 from 0.8201 &rarr; 0.8642. In ablation, combining structured metadata with TF-IDF text raises PR-AUC (0.8505 &rarr; <b>0.8582</b>) and Recall (0.7154 &rarr; 0.7538) above Text-Only, and dramatically outperforms Structured-Only (0.6543 PR-AUC).", styles['body']),
+        Paragraph("Top positive Logistic Regression weights flag recruitment scam triggers (<code>link url</code>, <code>earn</code>, <code>money</code>, <code>data entry</code>, <code>income</code>, <code>high school</code>) and missing logos, whereas established sectors (<i>Health Care Provider, Internet</i>) pull strongly negative. Inspecting three concrete False Positives (<i>Finance Assistant, Accounting Clerk $15/hr, Field Representative</i>) confirms all three lacked a company logo (<code>has_company_logo=0</code>) and used brief clerical compensation wording typical of scam templates.", styles['body']),
+        Paragraph("7. Conclusion", styles['h1']),
+        Paragraph("Calibrated linear SVMs over combined TF-IDF n-grams and missingness flags detect fraudulent job postings effectively (PR-AUC = 0.9466, Fraud F1 = 0.8678). Fusing text with structured signals outperforms either modality alone. Future improvements should add transformer embeddings and employer domain verification.", styles['body']),
+        Paragraph("AI Use Disclosure", styles['h1']),
+        Paragraph("I used Antigravity / Gemini 4 Hydrogen (High) Development Agent for <code>ColumnTransformer</code> pipeline templates, threshold optimization loops, and PDF formatting. All experiments were executed locally by me, and every empirical metric was verified directly from notebook outputs.", styles['body']),
+        Paragraph("References", styles['h1']),
+        Paragraph("[1] S. Vidros, C. Kolias, G. Kambourakis, and L. Akoglu, &ldquo;Automatic detection of online recruitment frauds,&rdquo; <i>Future Internet</i>, vol. 9, no. 1, p. 6, 2017.", styles['ref']),
+        Paragraph("[2] F. Pedregosa et al., &ldquo;Scikit-learn: Machine learning in Python,&rdquo; <i>JMLR</i>, vol. 12, pp. 2825&ndash;2830, 2011.", styles['ref'])
+    ]
+
+    build_pdf(out_path, "B1", "Detecting Fraudulent Job Postings", p1_c1, p1_c2, p2_c1, p2_c2)
+
+# ----------------- TASK B2 BUILDER -----------------
+def generate_b2_report():
+    out_path = os.path.join(ROOT_DIR, "B2_Wine_Review_Scores", "report", f"{SAP_ID}_B2_Report.pdf")
+    fig_dir = os.path.join(ROOT_DIR, "B2_Wine_Review_Scores", "figures")
+    styles = create_styles()
+
+    p1_c1 = [
+        Paragraph("1. Introduction", styles['h1']),
+        Paragraph("Wine critics condense sensory complexity&mdash;aroma, acidity, tannin structure, and aging potential&mdash;into unstructured tasting notes alongside numeric scores on a 100-point scale. Predicting critic scores solely from metadata and descriptive prose benchmarks market positioning and quantifies how pricing and vocabulary drive perceived quality. In this study, we rigorously deduplicate the 129,971-row WineEnthusiast dataset prior to splitting (<i>N</i>=119,955) and evaluate regression pipelines fusing <code>log(price)</code> and origin metadata with 25,000-feature TF-IDF tasting notes. Our primary finding is that tuned <b>Ridge Regression (&alpha;=3.0)</b> achieved a holdout test <b>RMSE of 1.4962</b> (<b>MAE = 1.1777</b>, <b>R<sup>2</sup> = 0.7664</b>), adding +0.2277 R<sup>2</sup> beyond metadata alone.", styles['body']),
+        Paragraph("2. Problem Statement", styles['h1']),
+        Paragraph("Given a multimodal review comprising unstructured tasting prose (<i>description</i>), skewed bottle price (<i>price</i> in USD), and categorical metadata (<i>country, province, variety, winery, taster_name</i>), the formal task is continuous regression <i>f</i>: <b>x</b> &rarr; <i>y</i> &isin; [80, 100] evaluated on MAE, RMSE, and R<sup>2</sup>. Critical constraints include purging duplicate reviews prior to splitting to eliminate train-test memorization leakage and accounting for regression to the mean at extreme score bands.", styles['body']),
+        Paragraph("3. Dataset Used", styles['h1']),
+        Paragraph("We utilize the WineEnthusiast Wine Reviews dataset (<code>winemag-data-130k-v2.csv</code>) from Kaggle (129,971 raw rows &times; 13 columns). Prior to splitting, we detected and removed <b>10,016 exact duplicate descriptions</b>, leaving <b>119,955 unique reviews</b> (8,388 records missing price, 6.99%).", styles['body']),
+        Paragraph("4. Dataset Statistics", styles['h1']),
+        Paragraph("Table 1 summarizes dataset properties and splits. Critic scores average 88.45 &plusmn; 3.10, while <code>log(1+price)</code> correlates strongly with points (r = 0.6170) compared to raw price (r = 0.4166) or word count (r = 0.5218).", styles['body'])
+    ]
+
+    t1_data = [
+        [Paragraph("<b>Property</b>", styles['table_head']), Paragraph("<b>Value</b>", styles['table_head'])],
+        [Paragraph("Raw / Duplicates Removed", styles['table_cell_l']), Paragraph("129,971 / 10,016", styles['table_cell'])],
+        [Paragraph("Clean Unique Samples", styles['table_cell_l']), Paragraph("119,955", styles['table_cell'])],
+        [Paragraph("Price Missingness (%)", styles['table_cell_l']), Paragraph("6.99% (8,388 rows)", styles['table_cell'])],
+        [Paragraph("Features (Meta / TF-IDF)", styles['table_cell_l']), Paragraph("183 / 25,000", styles['table_cell'])],
+        [Paragraph("Target Mean &plusmn; SD", styles['table_cell_l']), Paragraph("88.45 &plusmn; 3.10 (80&ndash;100)", styles['table_cell'])],
+        [Paragraph("Train / Val / Test (80/10/10)", styles['table_cell_l']), Paragraph("95,964 / 11,995 / 11,996", styles['table_cell'])]
+    ]
+    t1 = Table(t1_data, colWidths=[COL_W*0.54, COL_W*0.46])
+    t1.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig1_img = RLImage(os.path.join(fig_dir, "b2_eda_distributions.png"), width=COL_W, height=COL_W*0.64)
+
+    t2_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>Search / Settings</b>", styles['table_head'])],
+        [Paragraph("Mean Baseline", styles['table_cell_l']), Paragraph("DummyRegressor(strategy='mean')", styles['table_cell_l'])],
+        [Paragraph("<b>Ridge Regression</b>", styles['table_cell_l']), Paragraph("<b>&alpha; &isin; {0.5, 1, 3, 10} &rarr; Selected &alpha;=3.0</b>", styles['table_cell_l'])],
+        [Paragraph("SGDRegressor", styles['table_cell_l']), Paragraph("L2 penalty, &alpha;=1e-5, max_iter=50", styles['table_cell_l'])],
+        [Paragraph("GBDT Regressor", styles['table_cell_l']), Paragraph("80 trees, lr=0.1, depth=4, sqrt feats", styles['table_cell_l'])]
+    ]
+    t2 = Table(t2_data, colWidths=[COL_W*0.36, COL_W*0.64])
+    t2.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    p1_c2 = [
+        t1,
+        Paragraph("<b>Table 1:</b> Dataset statistics after pre-split deduplication.", styles['caption']),
+        fig1_img,
+        Paragraph("<b>Figure 1:</b> Points histogram, log(price) correlation (r=0.617), and top countries/varieties.", styles['caption']),
+        Paragraph("5. Methodology", styles['h1']),
+        Paragraph("<b>5.1 Learning Setting:</b> Supervised regression benchmarking Mean Baseline, Ridge Regression, SGDRegressor, and GBDT inside a sparse <code>ColumnTransformer</code>.", styles['body']),
+        Paragraph("<b>5.2 Data Split Approach:</b> 80/10/10 split (seed 42) strictly <i>after</i> deduplication. Median imputation + missing indicator and StandardScaler process <code>log(price)</code>/lengths; OneHotEncoder groups rare categories (max 40 per field); 25k TF-IDF uni-/bi-grams fit strictly on training reviews.", styles['body']),
+        Paragraph("<b>5.3 Parameter Settings:</b> Model hyperparameters appear in Table 2.", styles['body']),
+        t2,
+        Paragraph("<b>Table 2:</b> Regression hyperparameters and validation tuning.", styles['caption'])
+    ]
+
+    t3_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>MAE</b>", styles['table_head']), Paragraph("<b>RMSE</b>", styles['table_head']), Paragraph("<b>R<sup>2</sup></b>", styles['table_head'])],
+        [Paragraph("<b>Ridge (&alpha;=3.0)</b>", styles['table_cell_l']), Paragraph("<b>1.1777</b>", styles['table_cell']), Paragraph("<b>1.4962</b>", styles['table_cell']), Paragraph("<b>0.7664</b>", styles['table_cell'])],
+        [Paragraph("GBDT Regressor", styles['table_cell_l']), Paragraph("1.9337", styles['table_cell']), Paragraph("2.4019", styles['table_cell']), Paragraph("0.3981", styles['table_cell'])],
+        [Paragraph("Mean Baseline", styles['table_cell_l']), Paragraph("2.5378", styles['table_cell']), Paragraph("3.0959", styles['table_cell']), Paragraph("0.0000", styles['table_cell'])],
+        [Paragraph("SGDRegressor (L2)", styles['table_cell_l']), Paragraph("1.9941", styles['table_cell']), Paragraph("3.2999", styles['table_cell']), Paragraph("-0.1361", styles['table_cell'])]
+    ]
+    t3 = Table(t3_data, colWidths=[COL_W*0.43, COL_W*0.19, COL_W*0.19, COL_W*0.19])
+    t3.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    t4_data = [
+        [Paragraph("<b>Ablation Set (Model)</b>", styles['table_head']), Paragraph("<b>Feats</b>", styles['table_head']), Paragraph("<b>MAE</b>", styles['table_head']), Paragraph("<b>RMSE</b>", styles['table_head']), Paragraph("<b>R<sup>2</sup></b>", styles['table_head'])],
+        [Paragraph("Metadata Only (Ridge)", styles['table_cell_l']), Paragraph("183", styles['table_cell']), Paragraph("1.6694", styles['table_cell']), Paragraph("2.1026", styles['table_cell']), Paragraph("0.5387", styles['table_cell'])],
+        [Paragraph("Text Only (Ridge)", styles['table_cell_l']), Paragraph("25,000", styles['table_cell']), Paragraph("1.3518", styles['table_cell']), Paragraph("1.7169", styles['table_cell']), Paragraph("0.6924", styles['table_cell'])],
+        [Paragraph("<b>Combined (Ridge)</b>", styles['table_cell_l']), Paragraph("<b>25,183</b>", styles['table_cell']), Paragraph("<b>1.1777</b>", styles['table_cell']), Paragraph("<b>1.4962</b>", styles['table_cell']), Paragraph("<b>0.7664</b>", styles['table_cell'])],
+        [Paragraph("Metadata Only (GBDT)", styles['table_cell_l']), Paragraph("183", styles['table_cell']), Paragraph("1.7916", styles['table_cell']), Paragraph("2.2374", styles['table_cell']), Paragraph("0.4777", styles['table_cell'])]
+    ]
+    t4 = Table(t4_data, colWidths=[COL_W*0.36, COL_W*0.15, COL_W*0.16, COL_W*0.16, COL_W*0.17])
+    t4.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig2_img = RLImage(os.path.join(fig_dir, "b2_residuals_and_bands.png"), width=COL_W, height=COL_W*0.40)
+
+    p2_c1 = [
+        Paragraph("6. Results and Analysis", styles['h1']),
+        Paragraph("<b>6.1 Results:</b> Test evaluation across 11,996 clean reviews appears in Table 3, and modality ablation in Table 4.", styles['body']),
+        t3,
+        Paragraph("<b>Table 3:</b> Holdout test performance (11,996 reviews). Best in bold.", styles['caption']),
+        t4,
+        Paragraph("<b>Table 4:</b> Mandatory modality ablation study.", styles['caption']),
+        fig2_img,
+        Paragraph("<b>Figure 2:</b> Residual scatter plot and banded MAE showing extreme-score shrinkage.", styles['caption'])
+    ]
+
+    p2_c2 = [
+        Paragraph("<b>6.2 Analysis:</b> Adding TF-IDF tasting notes adds <b>+0.2277 R<sup>2</sup></b> beyond price and origin alone (0.5387 &rarr; <b>0.7664</b>), slashing RMSE by 28.8% (2.1026 &rarr; 1.4962). Ridge coefficients reveal quality vocabulary: <i>beautiful</i> (+6.32), <i>gorgeous</i> (+6.11), <i>delicious</i> (+5.89), and <i>complex</i> (+5.76) pull predictions upward, whereas <i>lacks</i> (&minus;5.91), <i>sour</i> (&minus;4.79), <i>odd</i> (&minus;4.45), and <i>watery</i> (&minus;4.28) signal lower ratings.", styles['body']),
+        Paragraph("Banded errors clearly verify <b>regression to the mean</b>: mid-tier scores (85&ndash;89) achieve lowest error (MAE=<b>1.0359</b>), while tails degrade (80&ndash;84: MAE=1.5030, mean pred 84.39; 95&ndash;100: MAE=<b>1.9878</b>, mean pred 94.03) as L2 loss shrinks sparse extremes toward the conditional mean. Finally, repeating Ridge evaluation <i>without</i> deduplication leaks identical tasting notes across train/test splits, inflating R<sup>2</sup> from 0.7664 to <b>0.7775</b>.", styles['body']),
+        Paragraph("7. Conclusion", styles['h1']),
+        Paragraph("Ridge regression over combined <code>log(price)</code>, grouped categorical origin metadata, and 25k TF-IDF n-grams accurately predicts WineEnthusiast critic scores (R<sup>2</sup>=0.7664, MAE=1.18 points), far outperforming tree ensembles on sparse text. Strict pre-split deduplication eliminates memorization leakage. Future work should investigate quantile loss or transformer embeddings to mitigate tail shrinkage.", styles['body']),
+        Paragraph("AI Use Disclosure", styles['h1']),
+        Paragraph("I used Antigravity / Gemini 4 Hydrogen (High) Development Agent for sparse <code>ColumnTransformer</code> scaffolding, banded error evaluation logic, and PDF layout generation. All experiments were executed locally by me, and every empirical metric was verified directly from notebook outputs.", styles['body']),
+        Paragraph("References", styles['h1']),
+        Paragraph("[1] F. Pedregosa et al., &ldquo;Scikit-learn: Machine learning in Python,&rdquo; <i>JMLR</i>, vol. 12, pp. 2825&ndash;2830, 2011.", styles['ref']),
+        Paragraph("[2] Z. Thoutt, &ldquo;Wine Reviews Dataset (WineEnthusiast 130k),&rdquo; Kaggle, 2017.", styles['ref'])
+    ]
+
+    build_pdf(out_path, "B2", "Predicting Wine Critic Scores from Tasting Notes and Metadata", p1_c1, p1_c2, p2_c1, p2_c2)
+
 if __name__ == "__main__":
     generate_a1_report()
     generate_a2_report()
     generate_a3_report()
+    generate_b1_report()
+    generate_b2_report()
     generate_b3_report()
     generate_c3_report()
-    print("All compiled IEEE reports updated successfully!")
+    print("All 7 compiled IEEE reports updated successfully!")
