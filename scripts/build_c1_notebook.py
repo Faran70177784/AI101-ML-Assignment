@@ -73,14 +73,20 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 import seaborn as sns
-import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.utils.data import Dataset, DataLoader
-import sentencepiece as spm
-import sacrebleu
-from datasets import load_dataset
-from transformers import MarianMTModel, MarianTokenizer
+try:
+    import torch
+    import torch.nn as nn
+    import torch.optim as optim
+    from torch.utils.data import Dataset, DataLoader
+    import sentencepiece as spm
+    import sacrebleu
+    from datasets import load_dataset
+    from transformers import MarianMTModel, MarianTokenizer
+except ImportError as exc:
+    raise RuntimeError(
+        "Task C1 requires PyTorch, Hugging Face datasets/transformers, sentencepiece, and sacrebleu "
+        "(ideally on a Google Colab T4 GPU runtime). Connect a Colab GPU runtime or switch to a PyTorch environment."
+    ) from exc
 
 SEED = 42
 random.seed(SEED)

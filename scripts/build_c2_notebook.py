@@ -70,14 +70,20 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.utils.data import Dataset, DataLoader
-from collections import Counter
-from datasets import load_dataset
-from rouge_score import rouge_scorer
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+try:
+    import torch
+    import torch.nn as nn
+    import torch.optim as optim
+    from torch.utils.data import Dataset, DataLoader
+    from collections import Counter
+    from datasets import load_dataset
+    from rouge_score import rouge_scorer
+    from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+except ImportError as exc:
+    raise RuntimeError(
+        "Task C2 requires PyTorch, Hugging Face datasets/transformers, and rouge-score "
+        "(ideally on a Google Colab T4 GPU runtime). Connect a Colab GPU runtime or switch to a PyTorch environment."
+    ) from exc
 
 SEED = 42
 random.seed(SEED)
