@@ -942,6 +942,256 @@ def generate_b2_report():
 
     build_pdf(out_path, "B2", "Predicting Wine Critic Scores from Tasting Notes and Metadata", p1_c1, p1_c2, p2_c1, p2_c2)
 
+# ----------------- TASK C1 BUILDER -----------------
+def generate_c1_report():
+    out_path = os.path.join(ROOT_DIR, "C1_English_Urdu_Translation", "report", f"{SAP_ID}_C1_Report.pdf")
+    fig_dir = os.path.join(ROOT_DIR, "C1_English_Urdu_Translation", "figures")
+    styles = create_styles()
+
+    p1_c1 = [
+        Paragraph("1. Introduction", styles['h1']),
+        Paragraph("English-to-Urdu Neural Machine Translation (NMT) presents significant linguistic divergence: shifting Subject-Verb-Object (SVO) English clauses into Subject-Object-Verb (SOV) Urdu structure, rich inflectional morphology, Perso-Arabic script rendering, and severe web-corpus noise. In this study, we implement a rigorous six-stage parallel corpus cleaning pipeline over OPUS-100 (753,913 raw pairs &rarr; 431,215 valid pairs; 75,000-pair training subset) and train SentencePiece BPE tokenizers (8,000 subwords per language). We train a 14.2M-parameter Bidirectional GRU encoder with Bahdanau Additive Attention from scratch on Tesla T4 GPU and benchmark Greedy vs. Beam Search (<i>k</i>=4) decoding against pretrained <code>Helsinki-NLP/opus-mt-en-ur</code> (MarianMT). Our primary finding is that Beam Search boosts Model 1 sacreBLEU from <b>3.52</b> to <b>3.87</b> (chrF <b>17.74</b>), whereas pretrained MarianMT achieves <b>25.71 sacreBLEU</b> (<b>44.93 chrF</b>) on the exact same 2,000 test pairs.", styles['body']),
+        Paragraph("2. Problem Statement", styles['h1']),
+        Paragraph("Given an English token sequence <b>x</b> = (<i>x</i><sub>1</sub>, ..., <i>x</i><sub>T</sub>), the objective is to generate a fluent, semantically faithful Urdu translation <b>y</b> = (<i>y</i><sub>1</sub>, ..., <i>y</i><sub>T'</sub>). Primary evaluation uses corpus-level <b>sacreBLEU</b> and character n-gram <b>chrF</b> across 2,000 official holdout pairs, analyzed across source sentence length buckets.", styles['body']),
+        Paragraph("3. Dataset Used", styles['h1']),
+        Paragraph("We utilize the official <b>OPUS-100 (<code>en-ur</code>)</b> parallel corpus (753,913 train / 2,000 val / 2,000 test). Step-by-step filtering removes exact duplicates (&minus;29,505 &rarr; 724,408), non-Urdu script pairs missing Unicode <code>U+0600&ndash;06FF</code> (&rarr; 722,898), sentences exceeding 30 words (&rarr; 434,249), and extreme length-ratio outliers (&gt;3.0, leaving 431,215), from which 75,000 clean training pairs are drawn (seed 42).", styles['body']),
+        Paragraph("4. Dataset Statistics", styles['h1']),
+        Paragraph("Table 1 details corpus statistics and tokenization comparisons. Subword SentencePiece BPE (8k vocabulary) slashes Urdu test out-of-vocabulary (OOV) rate from <b>5.83%</b> (word-level, min_freq=3) down to <b>0.863%</b>.", styles['body'])
+    ]
+
+    t1_data = [
+        [Paragraph("<b>Property</b>", styles['table_head']), Paragraph("<b>Value</b>", styles['table_head'])],
+        [Paragraph("Raw / Cleaned Train Pool", styles['table_cell_l']), Paragraph("753,913 / 431,215", styles['table_cell'])],
+        [Paragraph("Experiment Splits (Tr / Va / Te)", styles['table_cell_l']), Paragraph("75,000 / 2,000 / 2,000", styles['table_cell'])],
+        [Paragraph("Mean / Median Words (EN | UR)", styles['table_cell_l']), Paragraph("13.84/13.0 | 16.00/15.0", styles['table_cell'])],
+        [Paragraph("Raw Word Vocab (EN / UR)", styles['table_cell_l']), Paragraph("37,185 / 22,237", styles['table_cell'])],
+        [Paragraph("Word Test OOV (EN | UR)", styles['table_cell_l']), Paragraph("8.60% | 5.83%", styles['table_cell'])],
+        [Paragraph("SentencePiece BPE (UR OOV)", styles['table_cell_l']), Paragraph("8k merges (0.863% OOV)", styles['table_cell'])]
+    ]
+    t1 = Table(t1_data, colWidths=[COL_W*0.54, COL_W*0.46])
+    t1.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig1_img = RLImage(os.path.join(fig_dir, "c1_eda_distributions.png"), width=COL_W, height=COL_W*0.35)
+
+    t2_data = [
+        [Paragraph("<b>Component</b>", styles['table_head']), Paragraph("<b>Configuration</b>", styles['table_head'])],
+        [Paragraph("Tokenization", styles['table_cell_l']), Paragraph("SentencePiece BPE (8,000 EN / 8,000 UR)", styles['table_cell_l'])],
+        [Paragraph("Model 1 Encoder/Decoder", styles['table_cell_l']), Paragraph("2L BiGRU (h=256) + Bahdanau Attn + GRU (512)", styles['table_cell_l'])],
+        [Paragraph("Training &amp; Params", styles['table_cell_l']), Paragraph("14,201,920 params; Adam, TF=0.5, early stop Ep5", styles['table_cell_l'])],
+        [Paragraph("Model 2 Pretrained", styles['table_cell_l']), Paragraph("Helsinki-NLP/opus-mt-en-ur (MarianMT, beam=4)", styles['table_cell_l'])]
+    ]
+    t2 = Table(t2_data, colWidths=[COL_W*0.36, COL_W*0.64])
+    t2.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    p1_c2 = [
+        t1,
+        Paragraph("<b>Table 1:</b> OPUS-100 dataset cleaning and SentencePiece BPE statistics.", styles['caption']),
+        fig1_img,
+        Paragraph("<b>Figure 1:</b> English source and Urdu target word-count distributions on the cleaned training corpus.", styles['caption']),
+        Paragraph("5. Methodology", styles['h1']),
+        Paragraph("<b>5.1 Learning Setting:</b> Sequence-to-sequence conditional language modeling comparing a recurrent encoder-decoder trained from scratch (Model 1) against a pretrained Transformer NMT model (Model 2) on a Google Colab Tesla T4 GPU.", styles['body']),
+        Paragraph("<b>5.2 Split &amp; Leakage Protocol:</b> SentencePiece BPE vocabularies (8k merges each) fit strictly on the 75,000 cleaned training pairs. Validation loss guides early stopping (best 6.0631 at epoch 2; stopped at epoch 5 after 799.4s); test inference executes once on 2,000 official holdout sentences.", styles['body']),
+        Paragraph("<b>5.3 Parameter Settings:</b> Key model and decoding configurations appear in Table 2.", styles['body']),
+        t2,
+        Paragraph("<b>Table 2:</b> Sequence-to-sequence architecture and decoding settings.", styles['caption'])
+    ]
+
+    t3_data = [
+        [Paragraph("<b>Model / Decoding</b>", styles['table_head']), Paragraph("<b>sacreBLEU</b>", styles['table_head']), Paragraph("<b>chrF</b>", styles['table_head']), Paragraph("<b>Time (s)</b>", styles['table_head'])],
+        [Paragraph("Model 1 (BiGRU+Attn Greedy)", styles['table_cell_l']), Paragraph("3.52", styles['table_cell']), Paragraph("17.29", styles['table_cell']), Paragraph("39.6", styles['table_cell'])],
+        [Paragraph("Model 1 (BiGRU+Attn Beam k=4)", styles['table_cell_l']), Paragraph("3.87", styles['table_cell']), Paragraph("17.74", styles['table_cell']), Paragraph("322.9", styles['table_cell'])],
+        [Paragraph("<b>Model 2 (Pretrained MarianMT)</b>", styles['table_cell_l']), Paragraph("<b>25.71</b>", styles['table_cell']), Paragraph("<b>44.93</b>", styles['table_cell']), Paragraph("<b>105.2</b>", styles['table_cell'])]
+    ]
+    t3 = Table(t3_data, colWidths=[COL_W*0.49, COL_W*0.18, COL_W*0.16, COL_W*0.17])
+    t3.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    t4_data = [
+        [Paragraph("<b>Source Length</b>", styles['table_head']), Paragraph("<b>N</b>", styles['table_head']), Paragraph("<b>M1 Greedy</b>", styles['table_head']), Paragraph("<b>M1 Beam</b>", styles['table_head']), Paragraph("<b>MarianMT</b>", styles['table_head'])],
+        [Paragraph("1&ndash;5 words", styles['table_cell_l']), Paragraph("446", styles['table_cell']), Paragraph("3.66", styles['table_cell']), Paragraph("3.95", styles['table_cell']), Paragraph("<b>27.93</b>", styles['table_cell'])],
+        [Paragraph("6&ndash;10 words", styles['table_cell_l']), Paragraph("457", styles['table_cell']), Paragraph("3.75", styles['table_cell']), Paragraph("4.48", styles['table_cell']), Paragraph("25.00", styles['table_cell'])],
+        [Paragraph("11&ndash;15 words", styles['table_cell_l']), Paragraph("263", styles['table_cell']), Paragraph("<b>6.08</b>", styles['table_cell']), Paragraph("<b>6.41</b>", styles['table_cell']), Paragraph("25.74", styles['table_cell'])],
+        [Paragraph("16&ndash;25 words", styles['table_cell_l']), Paragraph("367", styles['table_cell']), Paragraph("5.18", styles['table_cell']), Paragraph("5.91", styles['table_cell']), Paragraph("22.78", styles['table_cell'])],
+        [Paragraph("26+ words", styles['table_cell_l']), Paragraph("467", styles['table_cell']), Paragraph("2.19", styles['table_cell']), Paragraph("2.39", styles['table_cell']), Paragraph("26.76", styles['table_cell'])]
+    ]
+    t4 = Table(t4_data, colWidths=[COL_W*0.28, COL_W*0.13, COL_W*0.20, COL_W*0.19, COL_W*0.20])
+    t4.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig2_img = RLImage(os.path.join(fig_dir, "c1_bleu_by_length.png"), width=COL_W, height=COL_W*0.44)
+    fig3_img = RLImage(os.path.join(fig_dir, "c1_attention_heatmaps.png"), width=COL_W, height=COL_W*0.35)
+
+    p2_c1 = [
+        Paragraph("6. Results and Analysis", styles['h1']),
+        Paragraph("<b>6.1 Results:</b> Overall 2,000-pair holdout scores appear in Table 3, and length-bucket BLEU breakdowns appear in Table 4.", styles['body']),
+        t3,
+        Paragraph("<b>Table 3:</b> Official 2,000-pair OPUS-100 test results. Best in bold.", styles['caption']),
+        t4,
+        Paragraph("<b>Table 4:</b> Corpus sacreBLEU stratified by source word length.", styles['caption']),
+        fig2_img,
+        Paragraph("<b>Figure 2:</b> Translation quality across sentence length buckets.", styles['caption']),
+        fig3_img,
+        Paragraph("<b>Figure 3:</b> Bahdanau attention heatmaps contrasting colloquial input (repetition collapse) vs. formal input alignment.", styles['caption'])
+    ]
+
+    p2_c2 = [
+        Paragraph("<b>6.2 Analysis:</b> Beam search (<i>k</i>=4) improves Model 1 by +0.35 sacreBLEU (3.52 &rarr; 3.87) and +0.45 chrF at an 8.2&times; decoding latency cost (39.6s &rarr; 322.9s). Stratified BLEU exposes recurrent memory limits: Model 1 peaks on medium 11&ndash;15 word sentences (6.41 BLEU) before collapsing on 26+ word sentences (2.39 BLEU), whereas MarianMT maintains 22.78&ndash;27.93 BLEU across all lengths.", styles['body']),
+        Paragraph("Training loss drops smoothly (5.17 &rarr; 3.17) while validation loss plateaus early (6.0631 at epoch 2), highlighting domain shift between noisy web training pairs and cleaner holdout sentences. Inspecting the 10 qualitative outputs confirms three concrete failure modes: (1) Model 1 degenerates into repetitive subword loops (<i>&ldquo;&hellip;iandandand&hellip;&rdquo;</i>) on long multi-clause inputs and unknown slangs (<i>&ldquo;UM, HE'S MY MOM'S BOYFRIEND&rdquo;</i>); (2) Model 1 correctly translates short religious idioms (<i>&ldquo;He created man&rdquo;</i>) present in OPUS-100; and (3) noisy test references (e.g., untranslated <i>&ldquo;paper size&rdquo;</i>) penalize MarianMT even when its Urdu output is accurate.", styles['body']),
+        Paragraph("7. Conclusion", styles['h1']),
+        Paragraph("Six-stage filtering and 8k SentencePiece BPE reduce Urdu OOV to 0.863%, enabling a 14.2M-parameter BiGRU+Attention NMT baseline to reach 3.87 BLEU under Beam Search, while pretrained MarianMT delivers 25.71 sacreBLEU (44.93 chrF). Future work should add label smoothing, byte-fallback subwords, and Transformer layers.", styles['body']),
+        Paragraph("AI Use Disclosure", styles['h1']),
+        Paragraph("I used Antigravity / Gemini 4 Hydrogen (High) Development Agent for SentencePiece BPE scaffolding, Bahdanau attention decoder code, and IEEE PDF compilation. All model training on Google Colab Tesla T4 GPU and all sacreBLEU/chrF evaluations were executed and verified directly from notebook outputs.", styles['body']),
+        Paragraph("References", styles['h1']),
+        Paragraph("[1] D. Bahdanau, K. Cho, and Y. Bengio, &ldquo;Neural machine translation by jointly learning to align and translate,&rdquo; in <i>ICLR</i>, 2015.", styles['ref']),
+        Paragraph("[2] J. Tiedemann and S. Thottingal, &ldquo;OPUS-MT &ndash; Building open translation services for the World,&rdquo; in <i>EAMT</i>, pp. 479&ndash;480, 2020.", styles['ref'])
+    ]
+
+    build_pdf(out_path, "C1", "English-to-Urdu Neural Machine Translation", p1_c1, p1_c2, p2_c1, p2_c2)
+
+# ----------------- TASK C2 BUILDER -----------------
+def generate_c2_report():
+    out_path = os.path.join(ROOT_DIR, "C2_News_Summarisation", "report", f"{SAP_ID}_C2_Report.pdf")
+    fig_dir = os.path.join(ROOT_DIR, "C2_News_Summarisation", "figures")
+    styles = create_styles()
+
+    p1_c1 = [
+        Paragraph("1. Introduction", styles['h1']),
+        Paragraph("Extreme abstractive news summarisation compresses multi-paragraph journalism into a single concise introductory sentence, demanding semantic synthesis rather than verbatim sentence copying. Using a fixed-seed 20k/1k/1k partition of BBC XSum (18.26&times; mean compression, <b>83.09% novel summary bigrams</b>), we compare three paradigms on Tesla T4 GPU: an extractive <b>Lead-1</b> heuristic, a recurrent <b>GRU + Bahdanau Attention</b> Seq2Seq model trained from scratch, and fine-tuned <b><code>t5-small</code></b> (3 epochs, beam search with 3-gram blocking). Our primary finding is that fine-tuned <code>t5-small</code> achieves <b>31.06 ROUGE-1 / 9.90 ROUGE-2 / 24.30 ROUGE-L</b> across 1,000 test articles, nearly doubling Model 1 ROUGE-1 (<b>17.21</b>) and Lead-1 (<b>16.76</b>). Crucially, a structured 20-sample audit reveals factual entity/outcome hallucinations in <b>14 of 20</b> Model 2 outputs, linking XSum's extreme novelty rate directly to hallucination risk.", styles['body']),
+        Paragraph("2. Problem Statement", styles['h1']),
+        Paragraph("Given an input news article truncated to 400 tokens, generate a grammatical, single-sentence summary matching BBC headline brevity (~22 words). Evaluation uses corpus <b>ROUGE-1, ROUGE-2, ROUGE-L (F1)</b> and mean generated length, paired with a mandatory 20-sample human factual audit.", styles['body']),
+        Paragraph("3. Dataset Used", styles['h1']),
+        Paragraph("We use fixed-seed (<code>SEED=42</code>) subsets sampled from official <code>EdinburghNLP/xsum</code> partitions (204,045 train / 11,332 val / 11,334 test): <b>20,000 train / 1,000 validation / 1,000 test</b> articles. Zero records overlap across partitions.", styles['body']),
+        Paragraph("4. Dataset Statistics", styles['h1']),
+        Paragraph("Table 1 and Figure 1 characterize length skew and extreme abstractiveness: 83.09% of reference summary bigrams never appear in the source article, rendering purely extractive methods structurally weak.", styles['body'])
+    ]
+
+    t1_data = [
+        [Paragraph("<b>Property</b>", styles['table_head']), Paragraph("<b>Value</b>", styles['table_head'])],
+        [Paragraph("Splits (Train / Val / Test)", styles['table_cell_l']), Paragraph("20,000 / 1,000 / 1,000", styles['table_cell'])],
+        [Paragraph("Article Mean / Med / P95", styles['table_cell_l']), Paragraph("379.1 / 302.0 / 936.0 words", styles['table_cell'])],
+        [Paragraph("Summary Mean / Med / P95", styles['table_cell_l']), Paragraph("21.7 / 22.0 / 30.0 words", styles['table_cell'])],
+        [Paragraph("Mean Compression Ratio", styles['table_cell_l']), Paragraph("18.26&times; (Article / Summary)", styles['table_cell'])],
+        [Paragraph("Novel Summary Bigrams", styles['table_cell_l']), Paragraph("83.09% unseen in source", styles['table_cell'])]
+    ]
+    t1 = Table(t1_data, colWidths=[COL_W*0.50, COL_W*0.50])
+    t1.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig1_img = RLImage(os.path.join(fig_dir, "c2_eda_distributions.png"), width=COL_W, height=COL_W*0.35)
+
+    t2_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>Training / Decoding Settings</b>", styles['table_head'])],
+        [Paragraph("Lead-1 Baseline", styles['table_cell_l']), Paragraph("First sentence extraction (extractive ceiling)", styles['table_cell_l'])],
+        [Paragraph("Model 1 (GRU+Attn)", styles['table_cell_l']), Paragraph("Vocab 15k; max_src=400, tgt=40; Ep6 best Val 6.4088", styles['table_cell_l'])],
+        [Paragraph("<b>Model 2 (t5-small)</b>", styles['table_cell_l']), Paragraph("<b>3 epochs (1144s), Val 2.4591, beam=4, no_rep=3</b>", styles['table_cell_l'])]
+    ]
+    t2 = Table(t2_data, colWidths=[COL_W*0.35, COL_W*0.65])
+    t2.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    p1_c2 = [
+        t1,
+        Paragraph("<b>Table 1:</b> XSum subsampled corpus length and novelty statistics.", styles['caption']),
+        fig1_img,
+        Paragraph("<b>Figure 1:</b> Source article and reference summary word-count distributions.", styles['caption']),
+        Paragraph("5. Methodology", styles['h1']),
+        Paragraph("<b>5.1 Learning Setting:</b> Benchmarking non-parametric extractive <b>Lead-1</b>, from-scratch <b>GRU + Bahdanau Attention</b> Seq2Seq, and fine-tuned <b><code>t5-small</code></b> on a Google Colab Tesla T4 GPU.", styles['body']),
+        Paragraph("<b>5.2 Training &amp; Validation Protocol:</b> All vocabularies (15k words for Model 1) fit strictly on the 20k training split. Model 1 uses early stopping on validation cross-entropy (best <b>6.4088</b> at epoch 4, stopped epoch 6 in 1199.0s). Model 2 fine-tunes <code>t5-small</code> for 3 epochs (Train loss 2.8047 &rarr; 2.4671; Val loss 2.5204 &rarr; <b>2.4591</b> in 1144.4s).", styles['body']),
+        Paragraph("<b>5.3 Inference Settings:</b> Key model and decoding configurations appear in Table 2.", styles['body']),
+        t2,
+        Paragraph("<b>Table 2:</b> Model training and decoding configurations.", styles['caption'])
+    ]
+
+    t3_data = [
+        [Paragraph("<b>Model</b>", styles['table_head']), Paragraph("<b>R-1</b>", styles['table_head']), Paragraph("<b>R-2</b>", styles['table_head']), Paragraph("<b>R-L</b>", styles['table_head']), Paragraph("<b>Avg Len</b>", styles['table_head'])],
+        [Paragraph("Lead-1 Baseline", styles['table_cell_l']), Paragraph("16.76", styles['table_cell']), Paragraph("1.62", styles['table_cell']), Paragraph("12.36", styles['table_cell']), Paragraph("21.1 w", styles['table_cell'])],
+        [Paragraph("Model 1 (GRU+Attn)", styles['table_cell_l']), Paragraph("17.21", styles['table_cell']), Paragraph("3.20", styles['table_cell']), Paragraph("15.17", styles['table_cell']), Paragraph("18.0 w", styles['table_cell'])],
+        [Paragraph("<b>Model 2 (t5-small)</b>", styles['table_cell_l']), Paragraph("<b>31.06</b>", styles['table_cell']), Paragraph("<b>9.90</b>", styles['table_cell']), Paragraph("<b>24.30</b>", styles['table_cell']), Paragraph("17.6 w", styles['table_cell'])]
+    ]
+    t3 = Table(t3_data, colWidths=[COL_W*0.41, COL_W*0.14, COL_W*0.14, COL_W*0.14, COL_W*0.17])
+    t3.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    t4_data = [
+        [Paragraph("<b>Audit Category (N=20 Model 2)</b>", styles['table_head']), Paragraph("<b>Count</b>", styles['table_head']), Paragraph("<b>Concrete Verified Failure Examples</b>", styles['table_head'])],
+        [Paragraph("Person / Club / Loc Swap", styles['table_cell_l']), Paragraph("9 / 20", styles['table_cell']), Paragraph("David vs Ryan Allsop; Dunham Massey; Edinburgh", styles['table_cell_l'])],
+        [Paragraph("Outcome / Verdict Inversion", styles['table_cell_l']), Paragraph("3 / 20", styles['table_cell']), Paragraph("Denied charge &rarr; guilty; hurt &rarr; killed", styles['table_cell_l'])],
+        [Paragraph("Fabricated Duration / Quote", styles['table_cell_l']), Paragraph("2 / 20", styles['table_cell']), Paragraph("Loan &rarr; two-year deal; Morgan &ldquo;a gaze&rdquo;", styles['table_cell_l'])],
+        [Paragraph("Factually Grounded", styles['table_cell_l']), Paragraph("6 / 20", styles['table_cell']), Paragraph("Osborne surplus target; Coventry talks; School Day", styles['table_cell_l'])]
+    ]
+    t4 = Table(t4_data, colWidths=[COL_W*0.36, COL_W*0.14, COL_W*0.50])
+    t4.setStyle(TableStyle([
+        ('LINEABOVE', (0,0), (-1,0), 0.6, colors.black),
+        ('LINEBELOW', (0,0), (-1,0), 0.5, colors.black),
+        ('LINEBELOW', (0,-1), (-1,-1), 0.6, colors.black),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 1)
+    ]))
+
+    fig2_img = RLImage(os.path.join(fig_dir, "c2_loss_curves.png"), width=COL_W, height=COL_W*0.35)
+
+    p2_c1 = [
+        Paragraph("6. Results and Analysis", styles['h1']),
+        Paragraph("<b>6.1 Results:</b> Test evaluation across 1,000 holdout articles appears in Table 3, training dynamics in Figure 2, and our 20-sample hallucination breakdown in Table 4.", styles['body']),
+        t3,
+        Paragraph("<b>Table 3:</b> Holdout ROUGE F1 scores (1,000 XSum articles). Best in bold.", styles['caption']),
+        fig2_img,
+        Paragraph("<b>Figure 2:</b> Training and validation cross-entropy loss curves for GRU+Attention (left) vs. fine-tuned t5-small (right).", styles['caption']),
+        t4,
+        Paragraph("<b>Table 4:</b> Manual factual audit across 20 test Model 2 summaries.", styles['caption'])
+    ]
+
+    p2_c2 = [
+        Paragraph("<b>6.2 Analysis:</b> Fine-tuned <code>t5-small</code> achieves huge gains (+13.85 ROUGE-1 and +6.70 ROUGE-2 over Model 1) with concise 17.6-word summaries matching BBC headline structure. While Model 1 slightly edges Lead-1 on ROUGE-2 (3.20 vs. 1.62) and ROUGE-L (15.17 vs. 12.36), side-by-side inspection reveals severe <code>&lt;unk&gt;</code> saturation and grammatical repetition loops (e.g., <i>&ldquo;a woman who was a a a&hellip;&rdquo;</i>, <i>&ldquo;the irish irish irish&rdquo;</i>) due to its closed 15k vocabulary and recurrent bottleneck.", styles['body']),
+        Paragraph("Conversely, auditing all 20 exported <code>t5-small</code> summaries exposes fluency masking frequent factual hallucinations (<b>14 of 20</b> contain clear errors). Specifically: (1) first names and contract terms hallucinate from training priors (<i>Ryan Allsop</i> becomes <i>&ldquo;striker David Allsop&rdquo;</i> on a <i>&ldquo;two-year deal&rdquo;</i>; <i>Gordon Strachan</i> becomes <i>&ldquo;David Strachan&rdquo;</i>); (2) legal/medical outcomes invert (suspect who <i>denied</i> ricin charge is summarized as <i>&ldquo;found guilty of attempted murder&rdquo;</i>; injured survivor Sarah Johnson described as <i>&ldquo;killed&rdquo;</i>); and (3) extrinsic places (<i>&ldquo;Edinburgh&rdquo;</i>, <i>&ldquo;Dunham Massey&rdquo;</i>, <i>&ldquo;Vale of Glamorgan&rdquo;</i>) appear ungrounded. Because XSum pairs contain 83.09% novel bigrams, maximum-likelihood training encourages confident guessing of plausible-sounding facts.", styles['body']),
+        Paragraph("7. Conclusion", styles['h1']),
+        Paragraph("Pretrained sequence-to-sequence Transformers (<code>t5-small</code>, ROUGE-1 31.06) dramatically outperform extractive Lead-1 (16.76) and recurrent Seq2Seq models (17.21) on XSum, eliminating repetition collapse. However, extreme dataset abstractiveness causes 70% hallucination incidence on factual entities and verdicts. Future deployment requires NLI reranking or factual consistency decoding.", styles['body']),
+        Paragraph("AI Use Disclosure", styles['h1']),
+        Paragraph("I used Antigravity / Gemini 4 Hydrogen (High) Development Agent for XSum PyTorch Dataset scaffolding, Seq2Seq/T5 evaluation loops, and IEEE PDF compilation. All GPU training runs on Google Colab Tesla T4 GPU, ROUGE scores, and the 20-sample hallucination audit were verified directly from executed notebook outputs.", styles['body']),
+        Paragraph("References", styles['h1']),
+        Paragraph("[1] S. Narayan, S. B. Cohen, and M. Lapata, &ldquo;Don't give me the details, just the summary! Topic-aware convolutional neural networks for extreme summarization,&rdquo; in <i>EMNLP</i>, 2018.", styles['ref']),
+        Paragraph("[2] C. Raffel et al., &ldquo;Exploring the limits of transfer learning with a unified text-to-text transformer,&rdquo; <i>JMLR</i>, vol. 21, pp. 1&ndash;67, 2020.", styles['ref'])
+    ]
+
+    build_pdf(out_path, "C2", "Abstractive News Summarisation on XSum", p1_c1, p1_c2, p2_c1, p2_c2)
+
 if __name__ == "__main__":
     generate_a1_report()
     generate_a2_report()
@@ -949,5 +1199,7 @@ if __name__ == "__main__":
     generate_b1_report()
     generate_b2_report()
     generate_b3_report()
+    generate_c1_report()
+    generate_c2_report()
     generate_c3_report()
-    print("All 7 compiled IEEE reports updated successfully!")
+    print("All 9 compiled IEEE reports updated successfully!")
