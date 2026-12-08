@@ -1,0 +1,4 @@
+Model,ROUGE-1,ROUGE-2,ROUGE-L,Avg Len (words)
+Lead-1 Baseline,16.76,1.62,12.36,21.1
+Model 1 (GRU+Attention),17.21,3.2,15.17,18.0
+Model 2 (t5-small Fine-Tuned),31.06,9.9,24.3,17.6
