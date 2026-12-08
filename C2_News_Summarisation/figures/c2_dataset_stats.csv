@@ -1,0 +1,5 @@
+Property,Value
+Article Length Mean / Median / P95,379.1 / 302.0 / 936.0 words
+Summary Length Mean / Median / P95,21.7 / 22.0 / 30.0 words
+Mean Compression Ratio (Article / Summary),18.26x
+Novel Summary Bigrams (%),83.09%
