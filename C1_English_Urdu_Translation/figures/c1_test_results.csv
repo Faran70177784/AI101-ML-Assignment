@@ -1,0 +1,4 @@
+Model,sacreBLEU,chrF,Eval Time (s)
+Model 1 (BiGRU+Attn Greedy),3.52,17.29,39.6
+Model 1 (BiGRU+Attn Beam k=4),3.87,17.74,322.9
+Model 2 (Pretrained MarianMT),25.71,44.93,105.2
