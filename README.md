@@ -19,7 +19,7 @@
 | **Graded Pool A Task** | **A2**: Predicting Concrete Compressive Strength (Numerical Regression) |
 | **Graded Pool B Task** | **B3**: Predicting Star Ratings of Clothing Reviews (Mixed Tabular + Text) |
 | **Graded Pool C Task** | **C3**: Image Captioning with CNN-LSTM (Seq2Seq Image-to-Text) |
-| **Bonus Tasks (Attempted)** | **Complete (Executed + Report):** A1, A3, B1, B2 \| **Colab-Ready (Pending GPU Execution + Report):** C1, C2 |
+| **Bonus Tasks (Attempted)** | **All 6 Completed (Executed + Reports):** A1, A3, B1, B2, C1, C2 (+5 Bonus Eligible: 9/9 Complete) |
 
 ---
 
@@ -88,8 +88,8 @@ AI101-ML-Assignment/
 | **B1** | Bonus (Pool B) | Fraudulent Job Postings | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [70177784_B1_Report.pdf](B1_Fake_Job_Postings/report/70177784_B1_Report.pdf) | Complete |
 | **B2** | Bonus (Pool B) | Wine Critic Scores | [B2_notebook.ipynb](B2_Wine_Review_Scores/B2_notebook.ipynb) | [70177784_B2_Report.pdf](B2_Wine_Review_Scores/report/70177784_B2_Report.pdf) | Complete |
 | **B3** | **Graded (Pool B)** | Clothing Review Star Ratings | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [70177784_B3_Report.pdf](B3_Clothing_Reviews/report/70177784_B3_Report.pdf) | Complete |
-| **C1** | Bonus (Pool C) | English-to-Urdu Translation | [C1_notebook.ipynb](C1_English_Urdu_Translation/C1_notebook.ipynb) | Pending Colab GPU execution | Colab-Ready |
-| **C2** | Bonus (Pool C) | Abstractive News Summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | Pending Colab GPU execution | Colab-Ready |
+| **C1** | Bonus (Pool C) | English-to-Urdu Translation | [C1_notebook.ipynb](C1_English_Urdu_Translation/C1_notebook.ipynb) | [70177784_C1_Report.pdf](C1_English_Urdu_Translation/report/70177784_C1_Report.pdf) | Complete |
+| **C2** | Bonus (Pool C) | Abstractive News Summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [70177784_C2_Report.pdf](C2_News_Summarisation/report/70177784_C2_Report.pdf) | Complete |
 | **C3** | **Graded (Pool C)** | Flickr8k Image Captioning | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [70177784_C3_Report.pdf](C3_Image_Captioning/report/70177784_C3_Report.pdf) | Complete |
 
 ---

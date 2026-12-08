@@ -72,7 +72,16 @@ This document discloses all generative AI assistance utilized during the develop
 
 ---
 
-## Bonus Tasks Pending GPU Execution (C1, C2)
+## Task C1: English-to-Urdu Neural Machine Translation (Bonus)
 - **Tool(s) Used:** Antigravity / Gemini 4 Hydrogen (High) Development Agent
-- **Purpose of AI Assistance:** Authoring Colab-ready PyTorch BiGRU+Attention NMT / Summarisation and pretrained Transformer fine-tuning notebook pipelines with dataset loading and evaluation scaffolding.
-- **Verification Method:** Both notebooks (`C1_notebook.ipynb` and `C2_notebook.ipynb`) passed AST syntax validation cleanly; empirical runs on Google Colab T4 GPU and PDF report compilation will be verified upon GPU execution.
+- **Purpose of AI Assistance:** Authoring six-stage OPUS-100 parallel filtering, SentencePiece 8k BPE tokenization wrappers, PyTorch BiGRU+Bahdanau Attention NMT architecture, length-bucket BLEU evaluation, and IEEE two-column PDF compilation.
+- **Verification Method:** Notebook executed end-to-end on a Google Colab Tesla T4 GPU runtime; filtering funnel counts, BPE OOV rates, Greedy vs. Beam k=4 BLEU/chrF, MarianMT comparison scores, and qualitative translation examples were verified directly from executed notebook outputs and exported CSVs.
+- **Responsibility Statement:** All experiments, results, and analysis in this report were produced, verified, and checked by me, and I take full responsibility for this work.
+
+---
+
+## Task C2: Abstractive News Summarisation on XSum (Bonus)
+- **Tool(s) Used:** Antigravity / Gemini 4 Hydrogen (High) Development Agent
+- **Purpose of AI Assistance:** Authoring XSum corpus statistics and novelty computations, GRU+Attention and fine-tuned `t5-small` training/evaluation loops, 20-sample hallucination audit export, and IEEE two-column PDF compilation.
+- **Verification Method:** Notebook executed end-to-end on a Google Colab Tesla T4 GPU runtime; corpus statistics, Lead-1/Model 1/Model 2 ROUGE-1/2/L metrics, training loss curves, and all 20 exported `c2_20_hallucination_audit.csv` summaries were inspected and verified directly by me.
+- **Responsibility Statement:** All experiments, results, and analysis in this report were produced, verified, and checked by me, and I take full responsibility for this work.
