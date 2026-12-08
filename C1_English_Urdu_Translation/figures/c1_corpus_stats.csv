@@ -1,0 +1,7 @@
+Metric,Value
+English Mean / Median Length (words),13.84 / 13.0
+Urdu Mean / Median Length (words),16.00 / 15.0
+Raw Word Vocab (EN / UR),"37,185 / 22,237"
+Word-Level Test OOV Rate (min_freq=3),EN: 8.60% | UR: 5.83%
+SentencePiece BPE Vocab Size (EN / UR),8000 / 8000
+SentencePiece BPE Test OOV Rate (UR),0.863%

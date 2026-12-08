@@ -1,0 +1,7 @@
+Stage,Count
+0. Raw OPUS-100 Train,753913
+1. Non-empty pairs,753913
+2. Deduplicated pairs,724408
+3. Contains Urdu Unicode,722898
+4. Max 30 words per side,434249
+5. Length ratio <= 3.0,431215
