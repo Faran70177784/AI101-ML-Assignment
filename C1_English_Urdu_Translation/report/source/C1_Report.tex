@@ -1,0 +1,41 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{Task [C1]: English-to-Urdu Neural Machine Translation}
+\author{
+  \IEEEauthorblockN{Syed Faran Ali}
+  \IEEEauthorblockA{
+    Roll No. 866770 | SAP ID: 70177784 | Section A \\
+    Department of Intelligent Systems, The University of Lahore \\
+    Repository: \url{https://github.com/Faran70177784/AI101-ML-Assignment}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Low-resource English-to-Urdu machine translation poses challenges across divergent word order (SVO to SOV), morphological richness, Arabic-script rendering, and noisy web-mined parallel corpora. In this study, we apply strict six-stage corpus filtering to OPUS-100 (753,913 raw pairs $\rightarrow$ 431,215 clean pairs; 75,000-pair training subset) paired with joint-methodology SentencePiece BPE (8k vocabulary). We train a 14.2M-parameter Bidirectional GRU + Bahdanau Attention sequence-to-sequence model from scratch on T4 GPU and compare Greedy vs. Beam Search ($k=4$) decoding against pretrained \texttt{Helsinki-NLP/opus-mt-en-ur} (MarianMT). Our primary finding is that Beam Search lifts Model 1 sacreBLEU from 3.52 to 3.87 (chrF 17.74), whereas pretrained MarianMT achieves 25.71 sacreBLEU (44.93 chrF) on the exact same 2,000 test pairs.
+
+\section{Problem Statement}
+Given an English sentence $\mathbf{x}=(x_1,\dots,x_T)$, predict a fluent Urdu translation $\mathbf{y}=(y_1,\dots,y_{T'})$ evaluated by corpus sacreBLEU and character n-gram chrF across 2,000 official test pairs.
+
+\section{Dataset Used \& Filtering Pipeline}
+We use OPUS-100 (\texttt{en-ur}). Filtering removes duplicates (753,913 $\rightarrow$ 724,408), non-Urdu scripts ($\rightarrow$ 722,898), sentences $>30$ words ($\rightarrow$ 434,249), and length-ratio mismatches $>3.0$ ($\rightarrow$ 431,215), before sampling 75,000 train pairs alongside official 2,000 validation and 2,000 test pairs.
+
+\section{Dataset Statistics}
+Mean English/Urdu lengths are 13.84 and 16.00 words. SentencePiece BPE (8k merges) cuts Urdu test OOV from 5.83\% (word-level, $\text{min\_freq}=3$) down to 0.863\%.
+
+\section{Methodology}
+Model 1 uses a 256-d embedding, 2-layer BiGRU encoder ($h=256$), Bahdanau additive attention, and 512-d GRU decoder (14,201,920 parameters), trained with Adam, teacher forcing (0.5), gradient clipping, and early stopping (best Val Loss 6.0631 at epoch 2; stopped at epoch 5 in 799.4s).
+
+\section{Results and Analysis}
+On test evaluation (2,000 pairs), Greedy achieves 3.52 BLEU / 17.29 chrF (39.6s), Beam ($k=4$) improves to 3.87 BLEU / 17.74 chrF (322.9s), and MarianMT reaches 25.71 BLEU / 44.93 chrF (105.2s). Peak Model 1 BLEU occurs at mid-lengths 11--15 (6.41 Beam BLEU), degrading sharply above 26 words (2.39 BLEU) where repetition loops appear.
+
+\section{Conclusion}
+Subword BPE drastically limits OOV sparsity, and Bahdanau attention captures local alignments cleanly on short clauses, while large-scale pretrained Transformer capacity (MarianMT) overcomes long-range reordering and domain shift.
+
+\end{document}
