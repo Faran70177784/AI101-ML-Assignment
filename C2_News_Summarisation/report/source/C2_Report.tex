@@ -1,0 +1,41 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{Task [C2]: Abstractive News Summarisation on XSum}
+\author{
+  \IEEEauthorblockN{Syed Faran Ali}
+  \IEEEauthorblockA{
+    Roll No. 866770 | SAP ID: 70177784 | Section A \\
+    Department of Intelligent Systems, The University of Lahore \\
+    Repository: \url{https://github.com/Faran70177784/AI101-ML-Assignment}
+  }
+}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Extreme abstractive summarisation compresses full-length news articles into a single punchy headline sentence, requiring heavy paraphrasing and synthesis beyond extractive copy heuristics. Using the BBC XSum corpus (20,000 train / 1,000 val / 1,000 test), we observe 18.26x compression and 83.09\% novel summary bigrams. We benchmark an extractive Lead-1 baseline, a GRU + Bahdanau Attention model trained from scratch on Tesla T4 GPU, and fine-tuned \texttt{t5-small} (3 epochs). Fine-tuned \texttt{t5-small} achieves 31.06 ROUGE-1 / 9.90 ROUGE-2 / 24.30 ROUGE-L, nearly doubling Model 1 ROUGE-1 (17.21) and beating Lead-1 (16.76), while a 20-sample manual factual audit reveals hallucinated names, durations, and outcomes in 14/20 summaries driven by XSum's high abstractive novelty.
+
+\section{Problem Statement}
+Given a BBC news article truncated to 400 tokens, generate a one-sentence summary evaluated via ROUGE-1, ROUGE-2, ROUGE-L (F1) and average word length, alongside a 20-sample manual hallucination audit.
+
+\section{Dataset Used}
+We draw fixed-seed (42) partitions from \texttt{EdinburghNLP/xsum}: 20,000 train, 1,000 validation, and 1,000 test pairs.
+
+\section{Dataset Statistics}
+Articles average 379.1 words (median 302.0, P95 936.0) vs. 21.7 words (median 22.0, P95 30.0) for summaries (18.26x compression; 83.09\% novel summary bigrams).
+
+\section{Methodology}
+We benchmark Lead-1 (first sentence), Model 1 (GRU + Bahdanau Attention, vocab 15k, early-stopped epoch 6 at best Val Loss 6.4088 in 1199.0s), and Model 2 (\texttt{t5-small} fine-tuned 3 epochs with \texttt{no\_repeat\_ngram\_size=3}, Val Loss 2.4591 in 1144.4s).
+
+\section{Results and Analysis}
+On 1,000 test articles, Lead-1 scores 16.76 / 1.62 / 12.36 (R1/R2/RL), Model 1 reaches 17.21 / 3.20 / 15.17, and \texttt{t5-small} reaches 31.06 / 9.90 / 24.30 (17.6 avg words). Manual inspection of 20 Model 2 summaries reveals factual errors in 14/20 cases (e.g., substituting first names, inventing contract durations or Edinburgh courts, and inverting survival/verdict facts).
+
+\section{Conclusion}
+Pretrained \texttt{t5-small} overcomes \texttt{<unk>} repetition loops and dramatically improves ROUGE over Lead-1 and GRU+Attention, though extreme dataset novelty induces factual hallucination that requires faithfulness-constrained decoding or NLI verification.
+
+\end{document}
